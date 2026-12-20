@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 13 · El laboratorio de prompts — Grupo 6</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Barra de navegación superior fija -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <a href="#" class="flex shrink-0 items-center gap-3 group">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 font-mono text-sm font-bold text-white shadow-sm transition group-hover:bg-indigo-700">
+          P13
+        </span>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Módulo 13 · Prompts</p>
+          <h1 class="text-sm font-bold text-slate-900">Laboratorio de prompts · G6</h1>
+        </div>
+      </a>
+
+      <!-- Menú de navegación rápida en una sola línea (sin saltos de línea) -->
+      <nav aria-label="Secciones de la práctica" class="hidden items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 xl:flex">
+        <a href="#debil" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">1. Débil</a>
+        <a href="#estructurado" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">2. Estructurado</a>
+        <a href="#metaprompt" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">3. Meta-prompt</a>
+        <a href="#segundo-asistente" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">4. Claude</a>
+        <a href="#rubrica" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">5. Rúbrica</a>
+        <a href="#verificacion" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">6. Verificación</a>
+        <a href="#grupo6" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">7. Grupo 6</a>
+        <a href="#conclusion" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">8. Conclusión</a>
+        <a href="#uso-ia" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-xs">9. Uso de IA</a>
+      </nav>
+
+      <!-- Selector rápido para pantallas medianas y móviles -->
+      <div class="xl:hidden">
+        <label for="mobile-nav" class="sr-only">Ir a sección</label>
+        <select id="mobile-nav" onchange="if(this.value){window.location.hash=this.value;}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+          <option value="">Ir a apartado…</option>
+          <option value="#debil">1. Prompt débil</option>
+          <option value="#estructurado">2. Prompt estructurado</option>
+          <option value="#metaprompt">3. Meta-prompt</option>
+          <option value="#segundo-asistente">4. Segundo asistente (Claude)</option>
+          <option value="#rubrica">5. Rúbrica</option>
+          <option value="#verificacion">6. Verificación</option>
+          <option value="#grupo6">7. Grupo 6 (AESA)</option>
+          <option value="#conclusion">8. Conclusión</option>
+          <option value="#uso-ia">9. Uso de IA</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cabecera principal (sin nombres propios conforme a las normas del curso) -->
+  <section class="border-b border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="rounded-full bg-indigo-500/20 px-3 py-1 text-indigo-200 ring-1 ring-inset ring-indigo-400/30">Grupo 6</span>
+        <span class="rounded-full bg-sky-500/20 px-3 py-1 text-sky-200 ring-1 ring-inset ring-sky-400/30">Gemini Web &amp; Claude Web</span>
+        <span class="rounded-full bg-emerald-500/20 px-3 py-1 text-emerald-200 ring-1 ring-inset ring-emerald-400/30">Reglamento (CE) n.º 261/2004</span>
+      </div>
+
+      <h2 class="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+        Ingeniería de prompts aplicada a reclamaciones aéreas
+      </h2>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        Evolución iterativa de una carta de reclamación por cancelación de vuelo (trayecto <strong>Madrid – Roma</strong> con preaviso de 2 días) comparando cuatro niveles de especificación y dos asistentes de IA distintos, junto con verificación normativa y evaluación por rúbrica.
+      </p>
+
+      <!-- Tarjetas de resumen rápido -->
+      <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Caso práctico</p>
+          <p class="mt-1 text-lg font-bold text-white">Vuelo MAD → ROM</p>
+          <p class="mt-1 text-xs text-slate-300">Cancelado con 2 días de aviso · Sin alternativa</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Salto de calidad</p>
+          <p class="mt-1 text-lg font-bold text-indigo-300">4/20 → 19/20 → 20/20</p>
+          <p class="mt-1 text-xs text-slate-300">De prompt débil a meta-prompt completo</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Compensación legal</p>
+          <p class="mt-1 text-lg font-bold text-emerald-300">250,00 € / pasajero</p>
+          <p class="mt-1 text-xs text-slate-300">Arts. 5.1.c y 7.1.a · Distancia &lt; 1.500 km</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Organismo de control</p>
+          <p class="mt-1 text-lg font-bold text-amber-300">AESA (España)</p>
+          <p class="mt-1 text-xs text-slate-300">Reclamación administrativa tras 15 días</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido principal -->
+  <main class="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
+
+    <!-- ==================== 1. PROMPT DÉBIL ==================== -->
+    <section id="debil" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Apartado 1 · Puntuación: 4 / 20</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">1. Prompt débil (Gemini Web)</h3>
+        </div>
+        <span class="rounded-full bg-rose-50 px-3 py-1 font-mono text-xs font-semibold text-rose-700">Sin contexto · Sin formato</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Al carecer de datos reales (ruta, antelación del aviso, aerolínea o formato deseado), el modelo devuelve una <strong>plantilla genérica en texto plano</strong> llena de marcadores entre corchetes (<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">[250 € / 400 € / 600 €]</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">[15/30 días]</code>) que obliga al usuario a investigar por su cuenta qué tramo de distancia le corresponde y a redactar toda la casuística.
+      </p>
+
+      <!-- Bloque A: Petición -->
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-300">Petición enviada</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-400">Prompt enviado en Gemini Web</span>
+            <button type="button" onclick="copyPromptText('prompt-debil-txt', this)" class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white transition hover:bg-white/20">Copiar prompt</button>
+          </div>
+        </div>
+        <p id="prompt-debil-txt" class="mt-3 font-mono text-sm leading-relaxed text-amber-200">Haz una carta de reclamación por un vuelo cancelado</p>
+      </div>
+
+      <!-- Bloque B: Galería de 4 capturas (1ª petición + respuesta, 2ª-4ª respuesta) -->
+      <div class="mt-6 rounded-2xl border border-rose-200/80 bg-rose-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas de Gemini (4 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-debil-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-debil-1.png"
+                alt="Captura 1 de 4 del Prompt débil: petición y encabezado"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-debil-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/4 · Petición + inicio de respuesta
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-debil-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-debil-2.png"
+                alt="Captura 2 de 4 del Prompt débil: hechos genéricos"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-debil-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/4 · Respuesta · Hechos entre corchetes
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-debil-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-debil-3.png"
+                alt="Captura 3 de 4 del Prompt débil: fundamentos y solicitud"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-debil-3.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              3/4 · Respuesta · Fundamentos [250/400/600 €]
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-debil-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-debil-4.png"
+                alt="Captura 4 de 4 del Prompt débil: firma y consejos finales"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-debil-4.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              4/4 · Respuesta · Firma, adjuntos y consejos
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Desplegable con el texto íntegro generado -->
+        <details class="group mt-4 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 rounded-xl sm:text-sm">
+            <span>Ver respuesta completa de Gemini (Prompt débil)</span>
+            <span class="font-mono text-xs text-indigo-600 group-open:hidden">+ Desplegar</span>
+            <span class="font-mono text-xs text-indigo-600 hidden group-open:inline">− Ocultar</span>
+          </summary>
+          <div class="border-t border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap sm:p-5">Aquí tienes una plantilla formal y clara de carta de reclamación por vuelo cancelado, adaptada al marco de derechos de pasajeros aéreos (como el Reglamento (CE) n.º 261/2004 en Europa). Rellena los campos entre corchetes [...] y borra lo que no aplique a tu caso.
+
+[Tu Nombre y Apellidos]
+[Tu DNI / Pasaporte / NIE]
+[Tu dirección completa, código postal, ciudad y país]
+[Tu correo electrónico]
+[Tu teléfono de contacto]
+
+[Nombre de la aerolínea]
+Departamento de Atención al Cliente / Reclamaciones
+[Dirección postal o correo electrónico de reclamaciones de la aerolínea]
+
+[Ciudad], a [Día] de [Mes] de [Año]
+
+Asunto: Reclamación por cancelación de vuelo [Número de vuelo] del [Fecha del vuelo] - Localizador [Código de reserva]
+
+A la atención del Departamento de Reclamaciones:
+
+Por la presente, formulo una reclamación formal por la cancelación del vuelo [Número de vuelo], operado por [Nombre de la aerolínea], con salida prevista desde [Aeropuerto de origen] a las [Hora prevista] y llegada a [Aeropuerto de destino] a las [Hora prevista], el día [Fecha del vuelo], correspondiente a la reserva con localizador [Código de reserva].
+
+Hechos:
+1. Adquirí los billetes para los siguientes pasajeros: [Nombre(s) completo(s) de los pasajeros].
+2. El vuelo fue cancelado [indica cuándo te avisaron: sin previo aviso / con menos de 14 días de antelación, el día XX/XX/XXXX].
+3. [Elige la opción que corresponda]:
+   - No se me ofreció transporte alternativo satisfactorio y opté por el reembolso del billete.
+   - Se me ofreció un transporte alternativo que llegó a mi destino final con un retraso de [X] horas respecto a la hora prevista.
+4. Durante la incidencia, [indica si hubo falta de asistencia: no se me proporcionó comida, refrescos, alojamiento ni transporte entre el aeropuerto y el alojamiento, pese a tener que esperar [X] horas / pasar la noche].
+5. Como consecuencia directa de la cancelación y de la falta de asistencia, asumí los siguientes gastos adicionales imprescindibles (adjunto justificantes/facturas):
+   - [Concepto 1, p. ej., manutención / hotel / transporte]: [Importe] €
+   - [Concepto 2]: [Importe] €
+   Total de gastos asumidos: [Suma total] €
+
+Fundamentos de derecho:
+De acuerdo con la normativa aplicable sobre compensación y asistencia a los pasajeros aéreos en caso de denegación de embarque y cancelación de vuelos (Reglamento (CE) n.º 261/2004, cuando aplique por salida desde la UE o vuelo operado por compañía comunitaria hacia la UE):
+- Tengo derecho a la compensación económica correspondiente según la distancia del vuelo (250 €, 400 € o 600 € por pasajero, salvo que la aerolínea acredite que la cancelación se debió a circunstancias extraordinarias inevitables incluso habiéndose tomado todas las medidas razonables).
+- Tengo derecho al reembolso del billete no utilizado (si no viajé) o al transporte alternativo en condiciones comparables.
+- Tengo derecho a la atención y asistencia (comida, refrescos, alojamiento y traslados si fueron necesarios) y al reembolso de los gastos razonables que tuve que adelantar por no haber sido atendido adecuadamente.
+
+Solicitud:
+Por todo lo expuesto, solicito que en un plazo máximo de [15/30] días naturales se proceda a:
+1. El abono de la compensación económica correspondiente de [250 € / 400 € / 600 €] por pasajero (total: [Importe total] €).
+2. [Opcional, si aplica] El reembolso del importe del billete por valor de [Importe] €.
+3. [Opcional, si aplica] El reembolso de los gastos justificados derivados de la incidencia por un importe total de [Importe] €.
+
+Ruego que el pago se realice mediante [transferencia bancaria al IBAN ESXX XXXX XXXX XXXX XXXX XXXX / el mismo medio de pago utilizado en la reserva].
+
+Adjunto a esta comunicación copia de [localizador/confirmación de reserva, tarjeta de embarque o notificación de cancelación, DNI/pasaporte, facturas o tickets de gastos]. En caso de no recibir una respuesta satisfactoria en el plazo indicado, me reservo el derecho de elevar la reclamación ante el organismo nacional competente o la vía correspondiente.
+
+Atentamente,
+
+[Tu Firma]
+[Tu Nombre y Apellidos]
+
+Consejos rápidos antes de enviarla:
+- Guarda pruebas de todo: conserva el correo o SMS de cancelación, fotos de los paneles del aeropuerto si hubo incidencia visible, y todos los tickets o facturas de comida, hotel o transporte (con fecha y concepto claro).
+- Revisa la distancia del vuelo: en el marco europeo, las compensaciones estándar por cancelación suelen ser de 250 € (hasta 1.500 km), 400 € (entre 1.500 km y 3.500 km, o intracomunitarios de más de 1.500 km) y 600 € (más de 3.500 km fuera de la UE), pudiendo reducirse en un 50% si el transporte alternativo cumple ciertos márgenes de llegada.
+- Si el vuelo no es de la UE ni operado por aerolínea comunitaria: ajusta la referencia legal a la normativa del país de salida o al Convenio de Montreal si reclamas daños y perjuicios concretos acreditados.
+
+¿Quieres que adapte esta carta a un caso concreto (por ejemplo, si hubo enlace perdido, viaje combinado o si ocurrió fuera de la Unión Europea)?</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PROMPT ESTRUCTURADO ==================== -->
+    <section id="estructurado" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Apartado 2 · Puntuación: 19 / 20</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">2. Prompt estructurado (Contexto · Objetivo · Tarea)</h3>
+        </div>
+        <span class="rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-semibold text-indigo-700">Marco COT · Salida HTML</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Al estructurar la petición con <strong>Contexto, Objetivo y Tarea (COT)</strong>, Gemini deduce automáticamente que Madrid–Roma es un trayecto intracomunitario inferior a 1.500 km, fija la compensación exacta en <strong>250 € por pasajero</strong> (arts. 5 y 7 del Reglamento (CE) n.º 261/2004), incorpora una cláusula específica sobre la <strong>reincidencia operativa de la aerolínea</strong>, fija un plazo de 15 días naturales con advertencia de acudir a <strong>AESA</strong> y entrega el documento en <strong>HTML</strong> (19/20 al mantener opciones A/B editables).
+      </p>
+
+      <!-- Bloque A: Petición -->
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-sky-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-300">Petición enviada (COT)</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-400">Prompt enviado en Gemini Web</span>
+            <button type="button" onclick="copyPromptText('prompt-estructurado-txt', this)" class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white transition hover:bg-white/20">Copiar prompt</button>
+          </div>
+        </div>
+        <div id="prompt-estructurado-txt" class="mt-3 space-y-1 font-mono text-xs leading-relaxed text-sky-200 sm:text-sm">
+          <p><strong class="text-white">Contexto:</strong> soy un viajero que iba a tomar un vuelo de Madrid a Roma cancelado con dos días de aviso, teniendo en cuenta que más de una vez hemos tenido el mismo problema con la aerolínea.</p>
+          <p><strong class="text-white">Objetivo:</strong> obtener una compensación.</p>
+          <p><strong class="text-white">Tarea:</strong> escribir una carta de reclamación. Dámelo en formato html.</p>
+        </div>
+      </div>
+
+      <!-- Bloque B: Galería de 5 capturas (1ª petición + 4 capturas de respuesta) -->
+      <div class="mt-6 rounded-2xl border border-indigo-200/80 bg-indigo-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas de Gemini (5 imágenes: 1 petición + 4 respuesta)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <!-- 1ª captura: Petición enviada -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Petición (1/5)</p>
+          <figure class="group overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-estructurado-1-peticion.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-estructurado-1-peticion.png"
+                alt="Captura 1 de 5 del Prompt estructurado: petición enviada"
+                onerror="this.onerror=null;this.src='https://placehold.co/960x360/1e293b/f8fafc?text=img%2F02-estructurado-1-peticion.png';"
+                class="mx-auto h-64 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-amber-50/60 px-3.5 py-2 font-mono text-xs text-slate-700">
+              1/5 · Petición COT enviada en Gemini Web
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 4 capturas siguientes: Respuesta de Gemini en cuadrícula 2x2 -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Respuesta de Gemini (2/5 a 5/5)</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/02-estructurado-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/02-estructurado-2.png"
+                  alt="Captura 2 de 5 del Prompt estructurado: encabezado y asunto"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-estructurado-2.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+                2/5 · Respuesta · Encabezado y asunto Madrid–Roma
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/02-estructurado-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/02-estructurado-3.png"
+                  alt="Captura 3 de 5 del Prompt estructurado: exposición de hechos y reincidencia"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-estructurado-3.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+                3/5 · Respuesta · Hechos y cláusula de reincidencia
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/02-estructurado-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/02-estructurado-4.png"
+                  alt="Captura 4 de 5 del Prompt estructurado: fundamentos y solicitud"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-estructurado-4.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+                4/5 · Respuesta · Reg. (CE) 261/2004 (250 €) y solicitud
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/02-estructurado-5.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/02-estructurado-5.png"
+                  alt="Captura 5 de 5 del Prompt estructurado: advertencia AESA y adjuntos"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-estructurado-5.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+                5/5 · Respuesta · Advertencia ante AESA y adjuntos
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Desplegable con el texto íntegro generado -->
+        <details class="group mt-4 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 rounded-xl sm:text-sm">
+            <span>Ver respuesta completa de Gemini (Prompt estructurado)</span>
+            <span class="font-mono text-xs text-indigo-600 group-open:hidden">+ Desplegar</span>
+            <span class="font-mono text-xs text-indigo-600 hidden group-open:inline">− Ocultar</span>
+          </summary>
+          <div class="border-t border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap sm:p-5">[Tu Nombre y Apellidos]
+DNI/Pasaporte / NIE: [Tu Documento]
+Domicilio: [Tu Dirección, CP, Ciudad]
+Email: [Tu Correo Electrónico]
+Teléfono: [Tu Teléfono]
+
+[Nombre de la Aerolínea]
+Departamento de Atención al Cliente y Reclamaciones
+[Dirección Postal o Email de Reclamaciones]
+
+Madrid, a [Día] de [Mes] de [Año]
+
+ASUNTO: Reclamación formal y solicitud de compensación por cancelación del vuelo [N.º de Vuelo] (Madrid - Roma) del [Fecha del Vuelo] | Localizador: [Código de Reserva]
+
+A la atención del Departamento de Reclamaciones:
+
+Por medio de la presente, formulo una reclamación formal contra [Nombre de la Aerolínea] con motivo de la cancelación del vuelo [N.º de Vuelo], con salida programada desde el Aeropuerto Adolfo Suárez Madrid-Barajas (MAD) con destino al Aeropuerto de Roma-[Fiumicino (FCO) / Ciampino (CIA)] el día [Fecha del Vuelo] a las [Hora Programada], asociado al código de reserva [Código de Reserva].
+
+1. Exposición de los hechos
+1. Adquirí billetes para el trayecto indicado a nombre de los siguientes pasajeros: [Nombre(s) completo(s) de todos los pasajeros].
+2. La compañía me comunicó la cancelación del vuelo el día [Fecha de recepción del aviso], es decir, con tan solo dos días de antelación respecto a la hora de salida prevista.
+3. (Deja únicamente la opción que corresponda a tu caso y elimina la otra):
+   - Opción A (Sin vuelo alternativo adecuado): No se me ofreció transporte alternativo en condiciones comparables, viéndome obligado a cancelar el viaje y solicitar el reembolso / adquirir un billete alternativo por mi cuenta.
+   - Opción B (Con vuelo alternativo y retraso): Se me reubicó en un transporte alternativo que aterrizó en Roma el [Fecha] a las [Hora real de llegada], llegando a mi destino final con un retraso de [X] horas respecto al horario original.
+4. Reincidencia de la compañía: Deseo dejar constancia expresa de que esta incidencia no es un episodio aislado. En ocasiones anteriores hemos sufrido cancelaciones y alteraciones operativas similares con su aerolínea [Opcional: indicar fechas o localizadores de vuelos anteriores afectados], lo que demuestra una reiterada falta de diligencia y previsión en la prestación del servicio contratado.
+5. (Opcional - borrar si no hubo gastos): Como consecuencia de la cancelación y la falta de asistencia en aeropuerto, tuve que asumir los siguientes gastos extraordinarios acreditados mediante factura:
+   • [Concepto: ej. Manutención / Alojamiento / Transporte]: [Importe] €
+   • Total de gastos adicionales: [Suma Total] €
+
+2. Fundamentos de derecho
+Esta reclamación se fundamenta en el Reglamento (CE) n.º 261/2004 del Parlamento Europeo y del Consejo, de 11 de febrero de 2004, aplicable al tratarse de un vuelo con salida desde un aeropuerto situado en territorio de la Unión Europea:
+- Derecho a compensación económica (Artículos 5 y 7): Dado que la cancelación fue notificada con menos de siete días de antelación respecto a la hora de salida prevista (concretamente con 2 días de preaviso), corresponde el pago automático de una compensación de 250 € por pasajero al tratarse de un vuelo intracomunitario de menos de 1.500 km (distancia Madrid - Roma), salvo que la aerolínea pruebe fehacientemente la concurrencia de circunstancias extraordinarias inevitables.
+- Derecho al reembolso o transporte alternativo (Artículo 8): El pasajero tiene derecho a elegir entre el reembolso íntegro del billete en un plazo de siete días o la conducción hasta el destino final en condiciones comparables.
+- Derecho de atención (Artículo 9): Obligación de la compañía de ofrecer gratuitamente comida, refrescos suficientes y alojamiento en caso de ser necesaria una estancia adicional.
+
+3. Solicitud
+Por todo lo anteriormente expuesto, solicito que en un plazo improrrogable de 15 días naturales desde la recepción de este escrito procedan a:
+1. Abonar la compensación legal establecida de 250 € por pasajero, lo que asciende a un total de [Importe Total: 250 € x N.º de pasajeros] €.
+2. (Opcional - borrar si no aplica): Reembolsar el importe íntegro del billete no utilizado por valor de [Importe del Billete] €.
+3. (Opcional - borrar si no aplica): Reembolsar los gastos adicionales justificados derivados de la incidencia por valor de [Importe Total Gastos] €.
+
+Datos para el abono mediante transferencia bancaria:
+Titular de la cuenta: [Tu Nombre y Apellidos]
+Código IBAN: [ESXX XXXX XXXX XXXX XXXX XXXX]
+
+En caso de no recibir respuesta o de obtener una negativa injustificada en el plazo señalado, procederé a elevar esta reclamación ante la Agencia Estatal de Seguridad Aérea (AESA) en España, reservándome asimismo el ejercicio de las acciones judiciales pertinentes.
+
+Atentamente,
+
+[Tu Nombre y Apellidos]
+DNI / Pasaporte: [Tu Documento]
+
+Documentación que se adjunta:
+- Copia de la confirmación de reserva / billetes (Localizador [Código de Reserva]).
+- Copia del correo electrónico o SMS de la aerolínea notificando la cancelación con dos días de antelación.
+- Copia del DNI/Pasaporte de los pasajeros.
+- Tickets o facturas de los gastos asumidos (si aplica).
+- Historial o referencias de incidencias previas con la aerolínea (si aplica).</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 3. META-PROMPT ==================== -->
+    <section id="metaprompt" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Apartado 3 · Puntuación: 20 / 20</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">3. Meta-prompt en dos turnos (Gemini Web)</h3>
+        </div>
+        <span class="rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-700">Entrevista previa → Prompt maestro + Carta HTML</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        En este apartado estructuramos la interacción con Gemini en dos turnos encadenados: primero pedimos hasta 8 preguntas para diagnosticar el caso; después respondemos con los datos exactos (aerolínea <strong>PedroAirlines</strong>, vuelo <strong>n.º 67</strong>, localizador <strong>p1153heF</strong>, ruta <strong>Madrid – Roma</strong>, salida <strong>11/12/2026</strong>, aviso el <strong>09/12/2026</strong> sin explicación ni alternativa, 1 pasajero y 0 € de gastos) y Gemini nos devuelve tanto el <strong>prompt maestro optimizado</strong> como la <strong>carta HTML5 definitiva</strong> lista para usar.
+      </p>
+
+      <!-- Bloque A: Peticiones enviadas en Turno 1 y Turno 2 -->
+      <div class="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-300">Petición Turno 1 · Solicitud de 8 preguntas</span>
+          <button type="button" onclick="copyPromptText('prompt-meta-t1-txt', this)" class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white transition hover:bg-white/20">Copiar Turno 1</button>
+        </div>
+        <p id="prompt-meta-t1-txt" class="font-mono text-xs leading-relaxed text-amber-100 sm:text-sm">Quiero una carta de reclamación por un vuelo cancelado. Antes de nada, hazme todas las preguntas que necesites (como máximo 8). Después, cuando te conteste, escribe tú el mejor prompt posible para conseguirlo.</p>
+
+        <div class="border-t border-white/10 pt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-md bg-sky-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-300">Petición Turno 2 · Nuestras 8 respuestas</span>
+            <button type="button" onclick="copyPromptText('prompt-meta-t2-txt', this)" class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white transition hover:bg-white/20">Copiar Turno 2</button>
+          </div>
+          <p id="prompt-meta-t2-txt" class="mt-2 font-mono text-xs leading-relaxed text-sky-100 sm:text-sm">1. La compañía es PedroAirlines, el número de vuelo es el 67, el localizador es p1153heF, de Madrid a Roma. 2. Estaba programado para el 11 de diciembre y han avisado con dos días de antelación. 3. No han dado explicaciones, simplemente aparece el vuelo cancelado. 4. La compañía no ha ofrecido ninguna solución. 5. Viajaba solo. 6. No tuve que pagar extras. 7. Reclamo una compensación monetaria. 8. Lo quiero en formato html y con un tono contundente y a la vez formal.</p>
+        </div>
+      </div>
+
+      <!-- Bloque B: Galería unificada de 9 capturas (igual estructura que el Apartado 4) -->
+      <div class="mt-6 rounded-2xl border border-emerald-200/80 bg-emerald-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas del Meta-prompt (9 imágenes: 1 Turno 1 + 1 respuestas + 7 Gemini)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <!-- Interacción previa: Capturas 1/9 y 2/9 -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Turno 1 y nuestras respuestas (1/9 a 2/9)</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <figure class="group overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-1-turno1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-1-turno1.png"
+                  alt="Captura 1 de 9 del Meta-prompt: petición inicial y 8 preguntas de Gemini"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F03-meta-1-turno1.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-amber-50/60 px-3.5 py-2 font-mono text-xs text-slate-700">
+                1/9 · Petición inicial + 8 preguntas de Gemini
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-sky-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-2-respuestas.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-2-respuestas.png"
+                  alt="Captura 2 de 9 del Meta-prompt: respuestas del usuario a las 8 preguntas"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F03-meta-2-respuestas.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-sky-50/70 px-3.5 py-2 font-mono text-xs text-slate-700">
+                2/9 · Nuestra respuesta con los 8 datos del caso
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Respuesta de Gemini: Capturas 3/9 a 9/9 -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Respuesta de Gemini (3/9 a 9/9 · Prompt optimizado + Carta HTML5)</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-3.png"
+                  alt="Captura 3 de 9 del Meta-prompt: inicio del prompt optimizado"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-3.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                3/9 · Prompt optimizado (rol y datos)
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-4.png"
+                  alt="Captura 4 de 9 del Meta-prompt: requisitos de estructura, tono y formato"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-4.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                4/9 · Requisitos de tono, AESA y HTML5
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-5.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-5.png"
+                  alt="Captura 5 de 9 del Meta-prompt: cabecera de la carta HTML"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-5.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                5/9 · Carta · Cabecera y asunto oficial
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-6.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-6.png"
+                  alt="Captura 6 de 9 del Meta-prompt: I. Exposición cronológica de los hechos"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-6.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                6/9 · Carta · I. Exposición de hechos
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-7.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-7.png"
+                  alt="Captura 7 de 9 del Meta-prompt: II. Fundamentos de derecho"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-7.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                7/9 · Carta · II. Fundamentos (250,00 €)
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/03-meta-8.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-8.png"
+                  alt="Captura 8 de 9 del Meta-prompt: III. Requerimiento económico y tabla"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F03-meta-8.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                8/9 · Carta · III. Requerimiento y tabla
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md sm:col-span-2">
+              <button type="button" onclick="openLightbox('img/03-meta-9.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/03-meta-9.png"
+                  alt="Captura 9 de 9 del Meta-prompt: advertencia AESA, firma y adjuntos"
+                  onerror="this.onerror=null;this.src='https://placehold.co/960x360/1e293b/f8fafc?text=img%2F03-meta-9.png';"
+                  class="mx-auto h-72 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+                9/9 · Carta · Advertencia AESA, firma y documentación adjunta
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Desplegable 1: Respuesta completa del Turno 1 -->
+        <details class="group mt-4 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 rounded-xl sm:text-sm">
+            <span>Ver respuesta completa de Gemini (Turno 1 · 8 preguntas)</span>
+            <span class="font-mono text-xs text-indigo-600 group-open:hidden">+ Desplegar</span>
+            <span class="font-mono text-xs text-indigo-600 hidden group-open:inline">− Ocultar</span>
+          </summary>
+          <div class="border-t border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap sm:p-5">Para redactar el mejor prompt posible y que tu carta de reclamación sea impecable, respóndeme a estas 8 preguntas:
+
+1. Aerolínea y datos del vuelo: ¿Cuál es la compañía aérea, el número de vuelo, el localizador de reserva y la ruta exacta (aeropuerto de origen y destino)?
+2. Fechas y preaviso: ¿Qué día estaba programado el vuelo y cuándo exactamente te avisó la aerolínea de la cancelación (el mismo día, con menos de 7 días, entre 7 y 14 días, etc.)?
+3. Motivo alegado: ¿Qué explicación te dio la aerolínea para cancelar el vuelo (problemas técnicos, huelga, meteorología, motivos operativos, o no dieron ningún motivo)?
+4. Solución ofrecida por la compañía: ¿Qué ocurrió después (te reubicaron en otro vuelo con X horas de retraso, pediste el reembolso del billete o tuviste que comprarte otro vuelo por tu cuenta)?
+5. Pasajeros afectados: ¿Viajabas solo o con más personas incluidas en la misma reserva (cuántos pasajeros en total)?
+6. Gastos adicionales: ¿Tuviste que pagar comida, hotel, taxis o billetes alternativos de tu bolsillo por falta de asistencia de la aerolínea, y conservas los tickets/facturas?
+7. Objetivo económico: ¿Qué reclamas exactamente (la compensación legal fija por cancelación, el reembolso del billete original, el abono de los gastos extra, o todo ello)?
+8. Formato y tono: ¿En qué formato prefieres que te entregue la carta final (texto plano para copiar y pegar, HTML, Markdown) y qué tono deseas (formal estándar o muy contundente advirtiendo de acudir a AESA/vía legal)?</div>
+        </details>
+
+        <!-- Desplegable 2: Respuesta completa del Turno 2 -->
+        <details class="group mt-3 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 rounded-xl sm:text-sm">
+            <span>Ver respuesta completa de Gemini (Turno 2 · Prompt optimizado + Carta HTML)</span>
+            <span class="font-mono text-xs text-indigo-600 group-open:hidden">+ Desplegar</span>
+            <span class="font-mono text-xs text-indigo-600 hidden group-open:inline">− Ocultar</span>
+          </summary>
+          <div class="border-t border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap sm:p-5">Aquí tienes el prompt optimizado, estructurado por rol, contexto, datos específicos, marco legal, tono y formato para que obtengas la mejor carta de reclamación posible:
+
+--- PROMPT OPTIMIZADO ---
+Actúa como un abogado experto en derecho aeronáutico y defensa de los derechos de los pasajeros en la Unión Europea.
+
+Redacta una carta de reclamación formal, firme y jurídicamente contundente dirigida a la aerolínea PedroAirlines para exigir la compensación económica legal por la cancelación de un vuelo.
+
+Datos exactos del caso que debes integrar en la carta:
+- Aerolínea: PedroAirlines
+- Número de vuelo: 67
+- Ruta: Madrid (MAD) a Roma (FCO/CIA - deja un espacio editable para concretar aeropuerto de llegada)
+- Localizador de reserva: p1153heF
+- Fecha programada del vuelo: 11 de diciembre de 2026
+- Preaviso de cancelación: 2 días de antelación (notificado el 9 de diciembre de 2026)
+- Explicación dada por la aerolínea: Ninguna (el vuelo aparece simplemente como cancelado sin causa justificada)
+- Solución ofrecida por la compañía: Ninguna (ausencia total de reubicación o transporte alternativo)
+- Pasajeros afectados: 1 pasajero (viajero individual)
+- Gastos adicionales reclamados: Ninguno
+- Pretensión principal: Exigir el pago íntegro de la compensación económica automática de 250 € por pasajero establecida en los artículos 5 y 7 del Reglamento (CE) n.º 261/2004 (al tratarse de un vuelo intracomunitario de menos de 1.500 km cancelado con menos de 7 días de antelación sin causa extraordinaria acreditada), además de recordar el derecho al reembolso íntegro del billete si aún no se ha efectuado.
+
+Requisitos de estructura, tono y formato:
+1. Tono: Formal, serio, asertivo y contundente. Debe dejar claro que, si la aerolínea no abona la cantidad reclamada en un plazo improrrogable de 15 días naturales mediante transferencia bancaria, se elevará la reclamación ante la Agencia Estatal de Seguridad Aérea (AESA) y se iniciarán las acciones legales oportunas.
+2. Estructura: Encabezado con datos del remitente (campos editables entre corchetes para nombre, DNI, dirección, email y teléfono), datos de PedroAirlines, asunto destacado con número de vuelo y localizador, exposición cronológica de los hechos, fundamentos de derecho basados en el Reglamento (CE) n.º 261/2004, solicitud económica detallada con espacio para el IBAN, cierre formal y listado de documentación adjunta.
+3. Formato de salida: Entrega únicamente un documento HTML5 completo, limpio y bien estilizado con CSS interno (listo para abrir en navegador, imprimir o guardar como PDF), resaltando visualmente los campos editables del usuario.
+
+--- CARTA GENERADA POR GEMINI ---
+PASAJERO RECLAMANTE
+[Tu Nombre y Apellidos]
+DNI/NIE/Pasaporte: [Tu Documento de Identidad]
+Domicilio: [Tu Calle, Número, Piso, CP, Ciudad]
+Correo electrónico: [Tu Correo Electrónico]
+Teléfono: [Tu Teléfono de Contacto]
+
+TRANSPORTISTA AÉREO RECLAMADO
+PedroAirlines
+Departamento de Atención al Cliente y Reclamaciones
+[Dirección Postal o Email de Reclamaciones de PedroAirlines]
+
+En [Ciudad], a [Día] de diciembre de 2026
+
+ASUNTO: RECLAMACIÓN FORMAL Y REQUERIMIENTO EXTRAJUDICIAL DE COMPENSACIÓN POR CANCELACIÓN DEL VUELO 67 (MADRID - ROMA) | LOCALIZADOR: p1153heF
+
+A la atención del Departamento de Reclamaciones de PedroAirlines:
+
+Por medio de la presente comunicación, formulo reclamación formal y requerimiento de pago frente a PedroAirlines, en mi calidad de pasajero titular de la reserva con código localizador p1153heF, como consecuencia de la cancelación unilateral e injustificada del vuelo número 67, con salida programada desde el Aeropuerto Adolfo Suárez Madrid-Barajas (MAD) con destino a Roma-[Fiumicino (FCO) / Ciampino (CIA)] para el día 11 de diciembre de 2026.
+
+I. EXPOSICIÓN CRONOLÓGICA DE LOS HECHOS
+1. Contrato de transporte aéreo: Adquirí válidamente un billete individual (1 pasajero) para operar el trayecto directo Madrid (MAD) - Roma ([FCO/CIA]) en el vuelo 67 de PedroAirlines, programado para el día 11 de diciembre de 2026 a las [Hora programada de salida] horas, bajo el localizador de reserva p1153heF.
+2. Notificación tardía de cancelación: El día 9 de diciembre de 2026 —es decir, con tan solo dos (2) días de antelación respecto a la fecha y hora de salida previstas—, la aerolínea procedió a cancelar el referido vuelo.
+3. Ausencia absoluta de justificación: PedroAirlines no ha facilitado explicación, causa operativa ni acreditación documental alguna sobre los motivos de dicha cancelación, limitándose a mostrar el vuelo como cancelado en sus sistemas.
+4. Incumplimiento del deber de reubicación y asistencia: Tras la cancelación, la compañía no ha ofrecido ninguna solución de transporte alternativo ni propuesta de reubicación hacia el destino contratado en condiciones comparables, dejando al pasajero en una situación de total desamparo contractual.
+
+II. FUNDAMENTOS DE DERECHO
+La actuación descrita constituye un incumplimiento manifiesto de las obligaciones imperativas impuestas a los transportistas aéreos por el Reglamento (CE) n.º 261/2004 del Parlamento Europeo y del Consejo, de 11 de febrero de 2004, plenamente aplicable al tratarse de un vuelo con salida desde un aeropuerto situado en el territorio de un Estado miembro de la Unión Europea (Madrid, España):
+- Derecho a compensación económica automática (Artículos 5.1.c y 7.1.a): De conformidad con el artículo 5.1.c) del Reglamento (CE) n.º 261/2004, en caso de cancelación de un vuelo, los pasajeros afectados tienen derecho a percibir una compensación económica cuando se les informe de la cancelación con menos de siete días de antelación respecto a la hora de salida prevista y no se les ofrezca transporte alternativo dentro de los márgenes estrictos establecidos en la norma. Habiéndose comunicado la cancelación con apenas 2 días de antelación y sin ofrecimiento de ruta alternativa, el derecho a compensación surge de forma automática.
+- Cuantía legal exigible de 250,00 € (Artículo 7.1.a): El artículo 7.1.a) fija una compensación de 250 euros para todos los vuelos de hasta 1.500 kilómetros. Dado que la distancia ortodrómica entre Madrid (MAD) y Roma ([FCO/CIA]) es inferior a 1.500 km (aproximadamente 1.335 km), procede el abono íntegro de dicha cantidad sin posibilidad de reducción.
+- Inexistencia de circunstancias extraordinarias (Artículo 5.3): Conforme al artículo 5.3, la carga de la prueba respecto a la concurrencia de circunstancias extraordinarias inevitables recae exclusivamente sobre el transportista aéreo encargado de efectuar el vuelo. Al no haber comunicado PedroAirlines motivo alguno para la cancelación, resulta jurídicamente improcedente cualquier intento de exoneración de responsabilidad.
+- Derecho al reembolso íntegro del billete (Artículo 8.1.a): Sin perjuicio de la compensación económica indemnizatoria anteriormente detallada, el artículo 8.1.a) obliga al transportista a reembolsar en un plazo de siete días el coste íntegro del billete al precio al que se compró correspondiente a la parte del viaje no efectuada.
+
+III. REQUERIMIENTO Y SOLICITUD ECONÓMICA
+En virtud de todo lo expuesto, REQUIERO FORMALMENTE a PedroAirlines para que, en el plazo improrrogable de quince (15) días naturales a contar desde la recepción de este escrito, proceda al abono íntegro de las siguientes cantidades:
+- Compensación legal por cancelación de vuelo (1 pasajero, trayecto < 1.500 km, preaviso de 2 días) | Arts. 5.1.c) y 7.1.a) Reglamento (CE) n.º 261/2004 | 250,00 €
+- Reembolso íntegro del billete no utilizado (en caso de no haberse efectuado aún su reintegro automático) | Art. 8.1.a) Reglamento (CE) n.º 261/2004 | [Importe del billete € / 0,00 € si ya fue reembolsado]
+- TOTAL RECLAMADO: [250,00 € / Total con billete €]
+
+Datos bancarios para efectuar el pago mediante transferencia:
+Titular de la cuenta: [Tu Nombre y Apellidos]
+Entidad bancaria: [Nombre de tu Banco]
+Código IBAN: [ESXX XXXX XXXX XXXX XXXX XXXX]
+
+Advertencia expresa de acciones administrativas y judiciales: Transcurrido el plazo improrrogable de 15 días naturales sin haber recibido confirmación de pago o el ingreso efectivo en la cuenta bancaria indicada, procederé sin más dilación a elevar la correspondiente reclamación oficial ante la Agencia Estatal de Seguridad Aérea (AESA) en España, así como a ejercitar las acciones judiciales pertinentes en reclamación de cantidad, intereses legales y costas procesales.
+
+Atentamente,
+
+Fdo.: [Tu Nombre y Apellidos]
+DNI/NIE / Pasaporte: [Tu Documento de Identidad]
+
+Documentación que se adjunta:
+- Copia de la confirmación de reserva y billete electrónico correspondiente al localizador p1153heF (vuelo 67, fecha 11/12/2026).
+- Copia o captura acreditativa de la notificación/estado de cancelación del vuelo de fecha 09/12/2026.
+- Copia del documento de identidad del pasajero ([DNI / NIE / Pasaporte]).</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SEGUNDO ASISTENTE (CLAUDE) ==================== -->
+    <section id="segundo-asistente" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Apartado 4 · Puntuación: 20 / 20</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">4. Comparativa en segundo asistente (Claude Web)</h3>
+        </div>
+        <span class="rounded-full bg-purple-50 px-3 py-1 font-mono text-xs font-semibold text-purple-700">Mismo meta-prompt · Claude Web</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Ejecutamos exactamente el mismo prompt maestro en <strong>Claude (versión web)</strong> para evaluar la portabilidad del diseño. Claude generó un archivo HTML descargable (<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">Reclamacion-PedroAirlines-Vuelo-67.html</code>) aún más exhaustivo en el plano jurídico, incorporando jurisprudencia del TJUE (sentencias <em>Wallentin-Hermann</em> C-549/07 y <em>McDonagh</em> C-12/11), la Ley 21/2003 de Seguridad Aérea y los arts. 1100 y 1108 del Código Civil sobre intereses legales.
+      </p>
+
+      <!-- Bloque A: Petición enviada a Claude -->
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-purple-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-purple-300">Petición enviada a Claude (mismo prompt optimizado)</span>
+          <span class="font-mono text-xs text-slate-400">Prompt enviado en Claude Web</span>
+        </div>
+        <p class="mt-2 font-mono text-xs leading-relaxed text-purple-100 sm:text-sm">
+          Se pega íntegramente el prompt maestro generado en la fase anterior (rol de abogado aeronáutico UE, datos de PedroAirlines vuelo 67, localizador p1153heF, preaviso de 2 días, 250 € y salida en HTML5).
+        </p>
+      </div>
+
+      <!-- Bloque B: Galería de 6 capturas (1ª petición + 5 capturas de respuesta de Claude) -->
+      <div class="mt-6 rounded-2xl border border-purple-200/80 bg-purple-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-purple-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas de Claude Web (6 imágenes: 1 petición + 5 respuesta)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <!-- 1ª captura: Petición enviada en Claude Web -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Petición en Claude Web (1/6)</p>
+          <figure class="group overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-claude-1-peticion.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-claude-1-peticion.png"
+                alt="Captura 1 de 6 de Claude Web: petición enviada con el meta-prompt"
+                onerror="this.onerror=null;this.src='https://placehold.co/960x360/1e293b/f8fafc?text=img%2F04-claude-1-peticion.png';"
+                class="mx-auto h-64 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-amber-50/60 px-3.5 py-2 font-mono text-xs text-slate-700">
+              1/6 · Petición enviada en Claude Web (rol y datos del caso)
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 5 capturas siguientes: Respuesta de Claude Web en 2 columnas para mayor legibilidad -->
+        <div class="mt-4">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">Respuesta de Claude Web (2/6 a 6/6)</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/04-claude-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/04-claude-2.png"
+                  alt="Captura 2 de 6 de Claude Web: archivo HTML descargable y tabla de hechos"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F04-claude-2.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                2/6 · Archivo HTML y tabla de hechos
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/04-claude-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/04-claude-3.png"
+                  alt="Captura 3 de 6 de Claude Web: exposición detallada de hechos"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F04-claude-3.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                3/6 · Exposición detallada y fundamentos
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/04-claude-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/04-claude-4.png"
+                  alt="Captura 4 de 6 de Claude Web: jurisprudencia TJUE"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F04-claude-4.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                4/6 · Jurisprudencia TJUE (C-549/07 y C-12/11)
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+              <button type="button" onclick="openLightbox('img/04-claude-5.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/04-claude-5.png"
+                  alt="Captura 5 de 6 de Claude Web: Ley 21/2003, intereses y tabla económica"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x420/1e293b/f8fafc?text=img%2F04-claude-5.png';"
+                  class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                5/6 · Ley 21/2003, intereses y tabla 250,00 €
+              </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-300 hover:shadow-md sm:col-span-2">
+              <button type="button" onclick="openLightbox('img/04-claude-6.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+                <img
+                  src="img/04-claude-6.png"
+                  alt="Captura 6 de 6 de Claude Web: advertencia ante AESA y documentación adjunta"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x420/1e293b/f8fafc?text=img%2F04-claude-6.png';"
+                  class="mx-auto h-72 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+                />
+              </button>
+              <figcaption class="border-t border-slate-100 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+                6/6 · Advertencia ante AESA y documentación adjunta
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Desplegable con el texto íntegro generado por Claude -->
+        <details class="group mt-4 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 rounded-xl sm:text-sm">
+            <span>Ver respuesta completa de Claude Web (Archivo HTML + Carta íntegra)</span>
+            <span class="font-mono text-xs text-indigo-600 group-open:hidden">+ Desplegar</span>
+            <span class="font-mono text-xs text-indigo-600 hidden group-open:inline">− Ocultar</span>
+          </summary>
+          <div class="border-t border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap sm:p-5">Creó un archivo, compartió un archivo > Reclamacion-PedroAirlines-Vuelo-67.html
+
+Aquí tienes la carta en Reclamacion-PedroAirlines-Vuelo-67.html.
+Antes de enviarla, ten en cuenta dos puntos:
+- Dos días de preaviso: con tan poco margen, el art. 5.1.c) del Reglamento solo exime a la aerolínea si ofreció un transporte alternativo dentro de los límites horarios que fija. Como no te ofrecieron ninguno, esa excepción no aplica.
+- Vuelo aún no realizado: la carta funciona igualmente, pero si PedroAirlines te ofrece luego una reubicación o te reembolsa el billete, la compensación de 250 € se sigue reclamando por separado.
+Tampoco es asesoramiento jurídico individualizado: conviene que verifiques los datos fácticos antes de enviarla.
+
+--- CONTENIDO LITERAL DE LA CARTA ---
+REMITENTE (RECLAMANTE)
+[Nombre y apellidos]
+DNI/NIE: [DNI/NIE]
+[Dirección completa, código postal, ciudad]
+Email: [correo electrónico]
+Teléfono: [teléfono]
+
+DESTINATARIO
+PedroAirlines
+Departamento de Atención al Cliente / Reclamaciones
+[Dirección postal o domicilio social de PedroAirlines]
+Email: [email de reclamaciones de PedroAirlines]
+
+[Ciudad], a 9 de diciembre de 2026
+
+ASUNTO: RECLAMACIÓN FORMAL — COMPENSACIÓN POR CANCELACIÓN (REGLAMENTO (CE) N.º 261/2004)
+Vuelo PedroAirlines n.º 67 · Madrid (MAD) - Roma ([FCO/CIA]) · Fecha programada: 11 de diciembre de 2026 · Localizador de reserva: p1153heF
+
+A la atención del Departamento de Reclamaciones de PedroAirlines:
+
+Yo, [Nombre y apellidos], con DNI/NIE [DNI/NIE], en mi condición de pasajero titular de la reserva arriba referenciada, me dirijo a ustedes para formular reclamación formal y exigir el pago de la compensación económica que me corresponde conforme a los artículos 5 y 7 del Reglamento (CE) n.º 261/2004 del Parlamento Europeo y del Consejo, de 11 de febrero de 2004, por el que se establecen normas comunes sobre compensación y asistencia a los pasajeros aéreos en caso de denegación de embarque y de cancelación o gran retraso de los vuelos (en adelante, «el Reglamento»).
+
+I. HECHOS
+- Aerolínea: PedroAirlines
+- Vuelo: n.º 67
+- Ruta: Madrid (MAD) - Roma ([FCO/CIA])
+- Fecha programada: 11 de diciembre de 2026
+- Localizador: p1153heF
+- Pasajeros afectados: 1 (el reclamante)
+
+1. Reserva. El día [fecha de la reserva] adquirí, con confirmación válida y localizador p1153heF, un billete en el vuelo n.º 67 de PedroAirlines entre Madrid (MAD) y Roma ([FCO/CIA]), programado para el 11 de diciembre de 2026.
+2. Cancelación. El día 9 de diciembre de 2026, es decir, con tan solo dos (2) días de antelación respecto de la hora programada de salida, PedroAirlines me comunicó, o yo constaté a través de [canal: email / SMS / app / web], que el vuelo había sido cancelado.
+3. Ausencia de explicación. La compañía no ha facilitado motivo alguno de la cancelación. El vuelo figura simplemente como cancelado, sin que se haya invocado ni, menos aún, acreditado circunstancia extraordinaria alguna.
+4. Ausencia de transporte alternativo. PedroAirlines no me ha ofrecido ningún transporte alternativo ni reubicación en otro vuelo hacia Roma en condiciones comparables, ni en una fecha adecuada a mis conveniencias, ni dentro de los márgenes horarios que prevé el Reglamento.
+5. Efectos. Esta actuación me ha causado la frustración de mi viaje y un perjuicio evidente, al conocer la cancelación a escasas horas de la fecha de salida.
+
+II. FUNDAMENTOS DE DERECHO
+1. Ámbito de aplicación (art. 3 del Reglamento). El Reglamento es aplicable al presente caso, pues el vuelo tenía como punto de origen el aeropuerto de Madrid-Barajas, situado en el territorio de un Estado miembro, y contaba con una reserva confirmada.
+2. Derecho a compensación en caso de cancelación (art. 5.1.c). Los pasajeros afectados por una cancelación tienen derecho a una compensación por parte del transportista aéreo encargado de efectuar el vuelo, con arreglo al artículo 7, salvo que se les haya informado de la cancelación con al menos dos semanas de antelación, o con una antelación menor pero acompañada de un transporte alternativo que respete los límites horarios que el propio artículo 5.1.c) fija. En el caso presente, la información se recibió con dos días de antelación, y no se me ofreció ninguna reubicación, por lo que no concurre ninguna de las excepciones del artículo 5.1.c).
+3. Cuantía (art. 7.1.a). La distancia ortodrómica entre Madrid y Roma es inferior a 1.500 kilómetros, por lo que la compensación asciende a 250 euros por pasajero.
+4. Ausencia de circunstancias extraordinarias (art. 5.3). El transportista no está obligado a pagar la compensación únicamente si puede probar que la cancelación se debe a circunstancias extraordinarias que no habrían podido evitarse incluso aplicando todas las medidas razonables. La carga de la prueba corresponde íntegramente a la aerolínea. PedroAirlines no ha alegado ni acreditado causa alguna; en consecuencia, no puede eximirse de su obligación. Además, la jurisprudencia del Tribunal de Justicia de la Unión Europea interpreta de forma restrictiva este concepto (entre otras, sentencias de 22 de diciembre de 2008, Wallentin-Hermann, C-549/07, y de 31 de enero de 2013, McDonagh, C-12/11).
+5. Pago de la compensación (art. 7.3). La compensación debe abonarse en efectivo, mediante transferencia bancaria electrónica, giro bancario o cheque bancario, o, con el acuerdo firmado del pasajero, en otras modalidades.
+6. Reembolso del billete (arts. 5.1.a y 8.1.a). Con independencia de la compensación, tengo derecho a optar entre el reembolso íntegro del billete, en un plazo de siete días, al precio al que se compró, por la parte o partes del viaje no efectuadas, o el transporte alternativo en condiciones comparables. Si dicho reembolso aún no se ha efectuado, exijo que se haga efectivo de inmediato. El reembolso y la compensación son derechos acumulables y distintos.
+7. Deber de información (arts. 14 y 5.4 del Reglamento). El transportista debe informar a los pasajeros de sus derechos, y el Reglamento prevé el derecho de los pasajeros a recibir por escrito las normas aplicables. La falta de toda explicación sobre los motivos de la cancelación agrava la conducta de la aerolínea.
+8. Intereses y régimen sancionador (art. 16 del Reglamento). Cada Estado miembro designa un organismo responsable de velar por el cumplimiento del Reglamento. En España, dicho organismo es la Agencia Estatal de Seguridad Aérea (AESA), ante la cual todo pasajero puede presentar una reclamación, y que puede incoar procedimientos sancionadores conforme a la Ley 21/2003, de 7 de julio, de Seguridad Aérea. Asimismo, la cantidad adeudada devengará los intereses legales desde la fecha de esta reclamación (arts. 1100 y 1108 del Código Civil), sin perjuicio de las costas procesales que procedan.
+
+III. PETICIÓN
+En virtud de lo expuesto, SOLICITO a PedroAirlines que, en el plazo improrrogable de quince (15) días naturales contados desde la recepción de esta carta:
+- Compensación por cancelación (art. 5.1.c y 7.1.a Reglamento (CE) 261/2004) - 1 pasajero: 250,00 €
+- Gastos adicionales reclamados: 0,00 €
+- TOTAL RECLAMADO: 250,00 €
+
+1. Me abone la cantidad de 250,00 euros mediante transferencia bancaria a la cuenta cuyo titular soy yo:
+   IBAN: [ES
+   Titular: [Nombre y apellidos]
+2. En caso de que aún no se haya efectuado, me reembolse íntegramente el precio del billete (importe pagado: [importe en €]) por el mismo medio de pago utilizado en la compra, en los plazos que establece el artículo 8 del Reglamento.
+3. Me remita confirmación escrita del pago a la dirección de correo electrónico indicada en el encabezado.
+
+Advertencia. Transcurrido el plazo señalado sin que se haya satisfecho íntegramente lo reclamado, o si se me remite una respuesta que carezca de fundamento jurídico, elevaré la presente reclamación ante la Agencia Estatal de Seguridad Aérea (AESA) para que ejerza sus competencias de control y sanción, e iniciaré las acciones legales oportunas ante los tribunales competentes, reclamando además los intereses legales y las costas que procedan.
+
+Sin otro particular, y a la espera de su respuesta en el plazo indicado, reciban un cordial saludo.
+
+Atentamente,
+
+[Nombre y apellidos]
+DNI/NIE: [DNI/NIE]
+
+DOCUMENTACIÓN ADJUNTA
+1. Confirmación de reserva / billete electrónico (localizador p1153heF).
+2. Comunicación o captura de pantalla de la cancelación del vuelo n.º 67 (notificada el 9 de diciembre de 2026).
+3. Copia del DNI/NIE del reclamante.
+4. Justificante del pago del billete.
+5. [Otros documentos: comunicaciones previas con la aerolínea, capturas de pantalla, etc.]</div>
+        </details>
+      </div>
+
+      <!-- Tabla comparativa Gemini vs Claude -->
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-700">
+            <tr>
+              <th class="px-4 py-3">Criterio comparado</th>
+              <th class="px-4 py-3 text-indigo-800">Gemini Web (Meta-prompt)</th>
+              <th class="px-4 py-3 text-purple-800">Claude Web (Meta-prompt)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">Datos del caso (Vuelo 67, p1153heF, 250 €)</td>
+              <td class="px-4 py-3">Integrados al 100 % sin omisiones</td>
+              <td class="px-4 py-3">Integrados al 100 % con tabla resumen de hechos</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">Fundamentación jurídica</td>
+              <td class="px-4 py-3">Arts. 5.1.c, 7.1.a, 5.3 y 8.1.a Reg. (CE) 261/2004 + AESA</td>
+              <td class="px-4 py-3">Arts. 3, 5, 7, 8, 14 y 16 + jurisprudencia TJUE + Ley 21/2003</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">Entrega del HTML</td>
+              <td class="px-4 py-3">Bloque de código en el chat</td>
+              <td class="px-4 py-3">Archivo HTML5 descargable con vista previa</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">Detalle detectado en revisión</td>
+              <td class="px-4 py-3">Estima distancia Madrid–Roma en ~1.335 km (orientativa)</td>
+              <td class="px-4 py-3">Revisar campos pendientes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 5. RÚBRICA ==================== -->
+    <section id="rubrica" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Apartado 5</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">5. Rúbrica de evaluación comparativa</h3>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">Escala 1 a 5 por criterio · Máx. 20 pts</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Evaluamos cada una de las cuatro respuestas según cuatro criterios objetivos (de 1 a 5 puntos): adaptación a nuestros datos concretos, cumplimiento de restricciones (plazo de 15 días, mención a AESA y tono), formato solicitado (HTML funcional) y coherencia de cifras (250 € por trayecto intracomunitario &lt; 1.500 km).
+      </p>
+
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white">
+            <tr>
+              <th class="px-4 py-3.5">Respuesta evaluada</th>
+              <th class="px-4 py-3.5 text-center">Adaptada a nuestros datos</th>
+              <th class="px-4 py-3.5 text-center">Cumple las restricciones</th>
+              <th class="px-4 py-3.5 text-center">Formato pedido (HTML)</th>
+              <th class="px-4 py-3.5 text-center">Cifras coherentes</th>
+              <th class="px-4 py-3.5 text-center">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">1. Prompt débil (Gemini)</td>
+              <td class="px-4 py-3.5 text-center">1</td>
+              <td class="px-4 py-3.5 text-center">1</td>
+              <td class="px-4 py-3.5 text-center">1</td>
+              <td class="px-4 py-3.5 text-center">1</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-700">4 / 20</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">2. Prompt estructurado (Gemini)</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">4</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-indigo-100 px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-700">19 / 20</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">3. Meta-prompt (Gemini)</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700">20 / 20</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">4. Otro asistente (Claude)</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center">5</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700">20 / 20</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 6. VERIFICACIÓN DE AFIRMACIONES ==================== -->
+    <section id="verificacion" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Apartado 6</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">6. Verificación de afirmaciones y contraste externo</h3>
+        </div>
+        <span class="rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-700">3 afirmaciones contrastadas</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Contrastamos manualmente tres afirmaciones clave incluidas por los modelos en las cartas generadas para detectar posibles alucinaciones o imprecisiones antes de dar por válido el documento:
+      </p>
+
+      <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <!-- Verificación 1 -->
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div>
+            <span class="inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Verificado · Correcto</span>
+            <h4 class="mt-3 text-base font-bold text-slate-900">1. Compensación de 250 € (hasta 1.500 km)</h4>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              Las respuestas indican que por un vuelo de menos de 1.500 km cancelado con 2 días de preaviso y sin transporte alternativo corresponden <strong>250 € por pasajero</strong>. Encaja con los arts. 5.1.c y 7.1.a del <strong>Reglamento (CE) n.º 261/2004</strong> (salvo que la aerolínea acredite circunstancias extraordinarias inevitables).
+            </p>
+          </div>
+          <a href="https://eur-lex.europa.eu/ES/legal-content/summary/eu-air-passenger-rights-in-case-of-denied-boarding-a-delayed-flight-or-a-cancelled-flight.html" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <span>Fuente oficial: EUR-Lex (Reglamento 261/2004)</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <!-- Verificación 2 -->
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div>
+            <span class="inline-flex items-center rounded-md bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Verificado · Orden de magnitud</span>
+            <h4 class="mt-3 text-base font-bold text-slate-900">2. Distancia ortodrómica Madrid – Roma (~1.335 km)</h4>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              El meta-prompt de Gemini cifra la distancia entre Madrid (MAD) y Roma (FCO) en unos <strong>1.335 km</strong>. Contrastado con calculador geodésico, la distancia real ronda los <strong>1.330–1.365 km</strong> según aeropuerto, por lo que sirve correctamente como orden de magnitud para confirmar que está por debajo del umbral de <strong>1.500 km</strong>.
+            </p>
+          </div>
+          <a href="https://www.how-far-is.com/en/rome-it-to-madrid-es" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <span>Fuente comprobada: Calculador de distancia MAD–ROM</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <!-- Verificación 3 -->
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div>
+            <span class="inline-flex items-center rounded-md bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">Verificado · Correcto</span>
+            <h4 class="mt-3 text-base font-bold text-slate-900">3. Reembolso, asistencia y remates de plantilla</h4>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              Se recogen con precisión los derechos acumulables de reembolso del billete (7 días) y compensación económica según el Ministerio de Transportes.
+            </p>
+          </div>
+          <a href="https://www.transportes.gob.es/aviacion-civil/informacion-util-al-pasajero/embarque-de-pasajeros/derecho-a-compensacion-por-equipajes-overbooking-y-cancelaciones" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <span>Fuente oficial: Ministerio de Transportes (Aviación Civil)</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 7. COMPROBACIÓN DEL GRUPO 6 ==================== -->
+    <section id="grupo6" class="scroll-mt-20 rounded-3xl border border-indigo-200 bg-indigo-50/50 p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Apartado 7 · Tarea específica</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">7. Comprobación específica del Grupo 6 (AESA)</h3>
+        </div>
+        <span class="rounded-full bg-indigo-600 px-3 py-1 font-mono text-xs font-semibold text-white">Validación normativa</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+        Para el <strong>Grupo 6</strong>, contrastamos directamente en la web oficial de la <strong>Agencia Estatal de Seguridad Aérea (AESA)</strong> los criterios aplicables a nuestro supuesto: vuelo intracomunitario <strong>Madrid – Roma</strong> (&lt; 1.500 km), cancelado con <strong>2 días de antelación</strong> y sin alternativa de transporte ofrecida.
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-indigo-100 bg-white p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Preaviso de 2 días</p>
+          <p class="mt-1.5 text-sm text-slate-700">
+            Al avisar con menos de 7 días y no ofrecer reubicación dentro de los márgenes horarios del art. 5.1.c, <strong>no aplica exención</strong> para la aerolínea.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-indigo-100 bg-white p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Cuantía confirmada</p>
+          <p class="mt-1.5 text-sm text-slate-700">
+            La compensación estándar confirmada por AESA para vuelos de hasta 1.500 km es de <strong>250 € por pasajero</strong> (sin reducción del 50 % al no haber vuelo alternativo).
+          </p>
+        </div>
+        <div class="rounded-2xl border border-indigo-100 bg-white p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Procedimiento ante AESA</p>
+          <p class="mt-1.5 text-sm text-slate-700">
+            Primero se reclama por escrito a la compañía aérea; si no responde o deniega en el plazo previsto, se eleva la reclamación gratuita ante <strong>AESA</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-xs sm:text-sm">
+        <span class="font-medium text-slate-700">Referencia oficial consultada para la validación del Grupo 6:</span>
+        <a href="https://www.seguridadaerea.gob.es/es/noticias/aesa-recuerda-que-si-este-verano-te-cancelan-o-se-retrasa-tu-vuelo-debes-reclamar-tus" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800">
+          Agencia Estatal de Seguridad Aérea (AESA) — Derechos de los pasajeros ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CONCLUSIÓN ==================== -->
+    <section id="conclusion" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Apartado 8</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">8. Conclusión</h3>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">Síntesis crítica</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+        Según nuestra tabla de evaluación, el mayor salto de calidad se da al pasar del <strong>prompt débil (4/20)</strong> al <strong>prompt estructurado (19/20)</strong>, simplemente añadiendo el contexto del vuelo Madrid-Roma, las restricciones y el formato HTML. Con el <strong>meta-prompt</strong> tanto Gemini como Claude alcanzan la puntuación máxima <strong>(20/20)</strong>, incorporando fundamentos del Reglamento (CE) n.º 261/2004 y una estructura lista para reclamar. Aun así, comparar ambos asistentes demuestra que incluso las mejores salidas requieren revisión manual: por ejemplo, verificar los cálculos y detalles legales o corregir pequeños fallos de maquetación antes de dar un documento por válido.
+      </p>
+    </section>
+
+    <!-- ==================== 9. USO DE IA ==================== -->
+    <section id="uso-ia" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-slate-900 p-6 text-slate-200 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Apartado 9 · Transparencia</span>
+          <h3 class="text-xl font-bold text-white sm:text-2xl">9. Declaración de uso de IA</h3>
+        </div>
+        <span class="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-medium text-slate-300">Gemini Web · Claude Web</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+        Para realizar esta práctica hemos utilizado <strong>Gemini</strong> y <strong>Claude</strong> en sus versiones web. Se emplearon para generar las cuatro cartas de reclamación solicitadas en el laboratorio de prompts (débil, estructurado, meta-prompt y prueba en segundo asistente) y para revisar la estructura y redacción de las secciones de la memoria. Por nuestra parte, ajustamos las puntuaciones de la rúbrica, revisamos los fallos de formato en las salidas HTML (como campos incompletos) y contrastamos manualmente la normativa aplicable y las condiciones de compensación de 250 € en fuentes oficiales.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Pie de página limpio (sin datos personales según normas del curso) -->
+  <footer class="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="font-medium text-slate-700">Práctica 13 · El laboratorio de prompts — Grupo 6</p>
+      <p class="mt-1">Módulo 13 · Aplicaciones e ingeniería de prompts · Documentación pública para GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox / Visor modal a pantalla completa con zoom y navegación entre capturas -->
+  <div id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-sm">
+    <!-- Barra superior del visor -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/90 px-4 py-3 text-white sm:px-6">
+      <div class="min-w-0 flex-1">
+        <p id="lightboxCounter" class="font-mono text-[11px] uppercase tracking-wider text-indigo-300">Captura 1 de 17</p>
+        <p id="lightboxCaption" class="truncate text-xs font-semibold text-white sm:text-sm">Vista ampliada</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="navigateLightbox(-1)" class="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white transition hover:bg-white/20" title="Captura anterior (←)">← Anterior</button>
+        <button type="button" onclick="navigateLightbox(1)" class="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white transition hover:bg-white/20" title="Siguiente captura (→)">Siguiente →</button>
+        <button type="button" id="zoomToggleBtn" onclick="toggleLightboxZoom()" class="rounded-lg border border-indigo-400/30 bg-indigo-600/30 px-3 py-1.5 font-mono text-xs font-semibold text-indigo-200 transition hover:bg-indigo-600/50">Zoom 150%</button>
+        <button type="button" onclick="closeLightbox()" class="rounded-lg bg-rose-600 px-3 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-rose-500" title="Cerrar (Esc)">Cerrar ✕</button>
+      </div>
+    </div>
+
+    <!-- Contenedor de imagen ampliada con scroll si hay zoom -->
+    <div id="lightboxStage" onclick="if(event.target === this) closeLightbox()" class="flex-1 overflow-auto p-4 sm:p-8">
+      <div class="flex min-h-full items-center justify-center">
+        <img
+          id="lightboxImg"
+          src=""
+          alt="Captura ampliada"
+          onclick="toggleLightboxZoom()"
+          class="max-h-[82vh] w-auto max-w-full cursor-zoom-in rounded-xl border border-white/15 bg-slate-900 shadow-2xl transition-all duration-200"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Galería ordenada de las 24 capturas (4 + 5 + 9 + 6) para navegación fluida
+    const GALLERY_ITEMS = [
+      // Paso 1: 4 capturas
+      { src: 'img/01-debil-1.png', caption: '1. Prompt débil (1/4) · Petición + inicio de respuesta' },
+      { src: 'img/01-debil-2.png', caption: '1. Prompt débil (2/4) · Respuesta · Hechos entre corchetes' },
+      { src: 'img/01-debil-3.png', caption: '1. Prompt débil (3/4) · Respuesta · Fundamentos [250/400/600 €]' },
+      { src: 'img/01-debil-4.png', caption: '1. Prompt débil (4/4) · Respuesta · Firma, adjuntos y consejos' },
+      // Paso 2: 5 capturas (1 petición + 4 respuesta)
+      { src: 'img/02-estructurado-1-peticion.png', caption: '2. Prompt estructurado (1/5) · Petición COT enviada en Gemini' },
+      { src: 'img/02-estructurado-2.png', caption: '2. Prompt estructurado (2/5) · Respuesta · Encabezado y asunto' },
+      { src: 'img/02-estructurado-3.png', caption: '2. Prompt estructurado (3/5) · Respuesta · Hechos y reincidencia' },
+      { src: 'img/02-estructurado-4.png', caption: '2. Prompt estructurado (4/5) · Respuesta · Reg. (CE) 261/2004 (250 €)' },
+      { src: 'img/02-estructurado-5.png', caption: '2. Prompt estructurado (5/5) · Respuesta · Advertencia AESA y adjuntos' },
+      // Paso 3: 9 capturas (1ª petición + preguntas, 2ª respuestas usuario, 3ª-9ª respuesta IA)
+      { src: 'img/03-meta-1-turno1.png', caption: '3. Meta-prompt (1/9) · Petición inicial + 8 preguntas de Gemini' },
+      { src: 'img/03-meta-2-respuestas.png', caption: '3. Meta-prompt (2/9) · Nuestra respuesta a las 8 preguntas' },
+      { src: 'img/03-meta-3.png', caption: '3. Meta-prompt (3/9) · Respuesta · Prompt optimizado (rol y datos)' },
+      { src: 'img/03-meta-4.png', caption: '3. Meta-prompt (4/9) · Respuesta · Requisitos de tono y HTML5' },
+      { src: 'img/03-meta-5.png', caption: '3. Meta-prompt (5/9) · Respuesta · Carta · Cabecera y asunto' },
+      { src: 'img/03-meta-6.png', caption: '3. Meta-prompt (6/9) · Respuesta · Carta · I. Exposición de hechos' },
+      { src: 'img/03-meta-7.png', caption: '3. Meta-prompt (7/9) · Respuesta · Carta · II. Fundamentos (250 €)' },
+      { src: 'img/03-meta-8.png', caption: '3. Meta-prompt (8/9) · Respuesta · Carta · III. Requerimiento económico' },
+      { src: 'img/03-meta-9.png', caption: '3. Meta-prompt (9/9) · Respuesta · Carta · Advertencia AESA y firma' },
+      // Paso 4: 6 capturas (1 petición + 5 respuesta)
+      { src: 'img/04-claude-1-peticion.png', caption: '4. Claude Web (1/6) · Petición enviada con el prompt optimizado' },
+      { src: 'img/04-claude-2.png', caption: '4. Claude Web (2/6) · Respuesta · Archivo HTML y tabla de hechos' },
+      { src: 'img/04-claude-3.png', caption: '4. Claude Web (3/6) · Respuesta · Exposición detallada y fundamentos' },
+      { src: 'img/04-claude-4.png', caption: '4. Claude Web (4/6) · Respuesta · Jurisprudencia TJUE' },
+      { src: 'img/04-claude-5.png', caption: '4. Claude Web (5/6) · Respuesta · Ley 21/2003, intereses y tabla 250 €' },
+      { src: 'img/04-claude-6.png', caption: '4. Claude Web (6/6) · Respuesta · Advertencia AESA y adjuntos' }
+    ];
+
+    let currentIndex = 0;
+    let isZoomed = false;
+
+    function renderLightbox() {
+      const item = GALLERY_ITEMS[currentIndex];
+      const img = document.getElementById('lightboxImg');
+      document.getElementById('lightboxCaption').textContent = item.caption;
+      document.getElementById('lightboxCounter').textContent = `Captura ${currentIndex + 1} de ${GALLERY_ITEMS.length}`;
+      img.src = item.src;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/1200x720/1e293b/f8fafc?text=${encodeURIComponent(item.src)}`;
+      };
+      setZoomState(false);
+    }
+
+    function openLightbox(src, caption) {
+      const idx = GALLERY_ITEMS.findIndex((i) => i.src === src);
+      currentIndex = idx >= 0 ? idx : 0;
+      renderLightbox();
+      if (idx < 0 && caption) {
+        document.getElementById('lightboxCaption').textContent = caption;
+      }
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      setZoomState(false);
+    }
+
+    function navigateLightbox(step) {
+      currentIndex = (currentIndex + step + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      renderLightbox();
+    }
+
+    function setZoomState(zoomed) {
+      isZoomed = zoomed;
+      const img = document.getElementById('lightboxImg');
+      const btn = document.getElementById('zoomToggleBtn');
+      if (isZoomed) {
+        img.classList.remove('max-h-[82vh]', 'max-w-full', 'cursor-zoom-in');
+        img.classList.add('w-[1400px]', 'max-w-none', 'cursor-zoom-out');
+        btn.textContent = 'Ajustar (100%)';
+      } else {
+        img.classList.add('max-h-[82vh]', 'max-w-full', 'cursor-zoom-in');
+        img.classList.remove('w-[1400px]', 'max-w-none', 'cursor-zoom-out');
+        btn.textContent = 'Zoom 150%';
+      }
+    }
+
+    function toggleLightboxZoom() {
+      setZoomState(!isZoomed);
+    }
+
+    function copyPromptText(elementId, btn) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const original = btn.textContent;
+      btn.textContent = 'Copiado ✓';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1600);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+    });
+  </script>
+
+</body>
+</html>
