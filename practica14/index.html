@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 14 · Tu laboratorio de IA local — Grupo 6</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Barra de navegación superior fija -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <a href="#" class="group flex shrink-0 items-center gap-3">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 font-mono text-sm font-bold text-white shadow-sm transition group-hover:bg-blue-700">
+          P14
+        </span>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Módulo 14 · IA Local</p>
+          <h1 class="text-sm font-bold text-slate-900">Laboratorio LM Studio · G6</h1>
+        </div>
+      </a>
+
+      <!-- Menú de navegación rápida en una sola línea -->
+      <nav aria-label="Secciones de la práctica" class="hidden items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 xl:flex">
+        <a href="#hardware" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">1. Hardware</a>
+        <a href="#memoria" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">2. Memoria</a>
+        <a href="#benchmark" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">3. Benchmark</a>
+        <a href="#muestreo" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">4. Muestreo</a>
+        <a href="#documento" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">5. Documento</a>
+        <a href="#preset" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">6. Preset</a>
+        <a href="#experimento" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">7. Experimento</a>
+        <a href="#conclusion" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">8. Conclusión</a>
+        <a href="#uso-ia" class="whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-white hover:text-blue-700 hover:shadow-xs">9. Uso de IA</a>
+      </nav>
+
+      <!-- Selector rápido para pantallas medianas y móviles -->
+      <div class="xl:hidden">
+        <label for="mobile-nav" class="sr-only">Ir a sección</label>
+        <select id="mobile-nav" onchange="if(this.value){window.location.hash=this.value;}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none">
+          <option value="">Ir a apartado…</option>
+          <option value="#hardware">1. Hardware</option>
+          <option value="#memoria">2. Memoria estimada</option>
+          <option value="#benchmark">3. Benchmark (30 capturas)</option>
+          <option value="#muestreo">4. Muestreo</option>
+          <option value="#documento">5. Documento (Planetario)</option>
+          <option value="#preset">6. Preset</option>
+          <option value="#experimento">7. Experimento (50 tokens)</option>
+          <option value="#conclusion">8. Conclusión</option>
+          <option value="#uso-ia">9. Uso de IA</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cabecera principal (sin nombres propios según normas del curso) -->
+  <section class="border-b border-slate-200 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="rounded-full bg-blue-500/20 px-3 py-1 text-blue-200 ring-1 ring-inset ring-blue-400/30">Grupo 6</span>
+        <span class="rounded-full bg-amber-500/20 px-3 py-1 text-amber-200 ring-1 ring-inset ring-amber-400/30">Qwen3 4B &amp; Qwen3 8B (Q4_K_M)</span>
+        <span class="rounded-full bg-emerald-500/20 px-3 py-1 text-emerald-200 ring-1 ring-inset ring-emerald-400/30">LM Studio · Inferencia Local</span>
+      </div>
+
+      <h2 class="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+        Tu laboratorio de IA local: rendimiento, muestreo y ajuste en LM Studio
+      </h2>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        Evaluación completa del <strong>Grupo 6</strong> comparando <strong>Qwen3 4B (Q4_K_M)</strong> y <strong>Qwen3 8B (Q4_K_M)</strong> en memoria estimada, velocidad de generación, control de temperatura y <em>Top K</em>, consultas sobre documentos locales, <em>presets</em> de sistema y límite de tokens.
+      </p>
+
+      <!-- Tarjetas de resumen rápido -->
+      <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Equipo de referencia</p>
+          <p class="mt-1 text-lg font-bold text-white">Mac mini M4 · 16 GB</p>
+          <p class="mt-1 text-xs text-slate-300">10 núcleos · 11,84 GB VRAM Metal</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Qwen3 4B (Q4_K_M)</p>
+          <p class="mt-1 text-lg font-bold text-blue-300">34,17 tok/s · 0,26 s</p>
+          <p class="mt-1 text-xs text-slate-300">2,62 GB (4k) / 3,84 GB (32k)</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Qwen3 8B (Q4_K_M)</p>
+          <p class="mt-1 text-lg font-bold text-amber-300">19,82 tok/s · 0,41 s</p>
+          <p class="mt-1 text-xs text-slate-300">5,21 GB (4k) / 7,15 GB (32k)</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Evidencias incluidas</p>
+          <p class="mt-1 text-lg font-bold text-emerald-300">51 capturas + Gráfica</p>
+          <p class="mt-1 text-xs text-slate-300">Think desactivado · GGUF local</p>
+        </div>
+      </div>
+
+      <!-- Nota de entorno para explicar la diferencia de tok/s entre el benchmark y las pruebas interactivas -->
+      <div class="mt-6 rounded-2xl border border-blue-400/25 bg-blue-950/60 p-4 text-xs leading-relaxed text-blue-100 sm:text-sm">
+        <strong class="font-semibold text-white">Nota sobre entornos de ejecución:</strong> Las mediciones de hardware, memoria estimada y las 30 ejecuciones del <em>benchmark</em> (apartados 1, 2 y 3) se realizaron en el <strong>Mac mini M4 (16 GB)</strong> del aula (~34,17 tok/s en Qwen3 4B y ~19,82 tok/s en Qwen3 8B). Las pruebas interactivas de muestreo, reglamento, <em>preset</em> y recorte a 50 tokens (apartados 4, 5, 6 y 7) se ejecutaron en un equipo local complementario con LM Studio (~103–108 tok/s) aplicando exactamente los mismos modelos y parámetros del Grupo 6.
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido principal -->
+  <main class="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
+
+    <!-- ==================== 1. HARDWARE ==================== -->
+    <section id="hardware" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 1 · 2 capturas</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">1. Hardware del equipo</h3>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">Mac mini M4 · 16 GB Unified Memory</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        El equipo de referencia es un <strong>Mac mini (Mac16,10)</strong> con chip <strong>Apple M4</strong> (10 núcleos: 4 de rendimiento y 6 de eficiencia) y <strong>16 GB de memoria unificada</strong>. En el panel <em>Hardware</em> de LM Studio, la GPU integrada Metal dispone de hasta <strong>11,84 GB de VRAM asignable</strong>, suficiente para cargar completamente en GPU los dos modelos cuantizados en <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">Q4_K_M</code> sin recurrir a CPU.
+      </p>
+
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-slate-800 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas del hardware (2 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-hardware-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-hardware-1.png"
+                alt="Captura 1 de 2: Panel Hardware de LM Studio mostrando Apple M4, 16 GB RAM y 11.84 GB VRAM Metal"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-hardware-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/2 · LM Studio · Settings → Hardware (Apple M4 · 11,84 GB VRAM)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/01-hardware-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/01-hardware-2.png"
+                alt="Captura 2 de 2: Información del Sistema de macOS del Mac mini M4 con identificadores protegidos"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F01-hardware-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/2 · Información del Sistema (macOS · Mac mini M4 · 16 GB)
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MEMORIA ESTIMADA AL CARGAR ==================== -->
+    <section id="memoria" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 2 · 6 capturas</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">2. Memoria estimada al cargar</h3>
+        </div>
+        <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs font-semibold text-blue-700">4 096 vs 32 768 tokens</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Descargamos los dos modelos del <strong>Grupo 6</strong> en formato GGUF con cuantización <strong>Q4_K_M</strong>: <strong>Qwen3 4B</strong> (2,50 GB en disco) y <strong>Qwen3 8B</strong> (5,03 GB en disco). En ambos modelos LM Studio indica <em>Descarga Completa a GPU Posible</em> (36 capas en GPU) y muestra cómo aumenta la memoria estimada al pasar de una ventana de contexto de <strong>4 096</strong> a <strong>32 768 tokens</strong> debido a la reserva de caché KV.
+      </p>
+
+      <!-- Tabla comparativa de memoria -->
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white">
+            <tr>
+              <th class="px-4 py-3.5">Modelo (Grupo 6)</th>
+              <th class="px-4 py-3.5">Cuantización</th>
+              <th class="px-4 py-3.5 text-center">Tamaño archivo</th>
+              <th class="px-4 py-3.5 text-center">Memoria (4 096 tokens)</th>
+              <th class="px-4 py-3.5 text-center">Memoria (32 768 tokens)</th>
+              <th class="px-4 py-3.5 text-center">Diferencia KV Cache</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">Qwen3 4B</td>
+              <td class="px-4 py-3.5 font-mono text-xs">Q4_K_M (GGUF)</td>
+              <td class="px-4 py-3.5 text-center">2,50 GB</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-0.5 font-mono text-xs font-bold text-blue-800">2,62 GB</span></td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-0.5 font-mono text-xs font-bold text-blue-800">3,84 GB</span></td>
+              <td class="px-4 py-3.5 text-center font-mono text-xs text-slate-600">+1,22 GB (+46,6 %)</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3.5 font-semibold text-slate-900">Qwen3 8B</td>
+              <td class="px-4 py-3.5 font-mono text-xs">Q4_K_M (GGUF)</td>
+              <td class="px-4 py-3.5 text-center">5,03 GB</td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-800">5,21 GB</span></td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap"><span class="inline-block whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-800">7,15 GB</span></td>
+              <td class="px-4 py-3.5 text-center font-mono text-xs text-slate-600">+1,94 GB (+37,2 %)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Galería de 6 capturas -->
+      <div class="mt-6 rounded-2xl border border-blue-200/80 bg-blue-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas de descarga y carga (6 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-1.png"
+                alt="Captura 1 de 6: Descarga Qwen3 4B Q4_K_M (2.50 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/6 · Qwen3 4B (Q4_K_M) · Descarga (2,50 GB)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-2.png"
+                alt="Captura 2 de 6: Qwen3 4B con contexto 4096 tokens (2.62 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/6 · Qwen3 4B · Contexto 4 096 → 2,62 GB
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-3.png"
+                alt="Captura 3 de 6: Qwen3 4B con contexto 32768 tokens (3.84 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-3.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              3/6 · Qwen3 4B · Contexto 32 768 → 3,84 GB
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-4.png"
+                alt="Captura 4 de 6: Descarga Qwen3 8B Q4_K_M (5.03 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-4.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              4/6 · Qwen3 8B (Q4_K_M) · Descarga (5,03 GB)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-5.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-5.png"
+                alt="Captura 5 de 6: Qwen3 8B con contexto 4096 tokens (5.21 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-5.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              5/6 · Qwen3 8B · Contexto 4 096 → 5,21 GB
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/02-memoria-6.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/02-memoria-6.png"
+                alt="Captura 6 de 6: Qwen3 8B con contexto 32768 tokens (7.15 GB)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F02-memoria-6.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              6/6 · Qwen3 8B · Contexto 32 768 → 7,15 GB
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BENCHMARK ==================== -->
+    <section id="benchmark" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 3 · 30 capturas + Tabla + Gráfica interactiva</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">3. Benchmark comparativo (5 preguntas × 3 ejecuciones)</h3>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">Temperatura 0 · Think desactivado</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Ejecutamos las 5 preguntas estándar tres veces por modelo en sesiones limpias (30 ejecuciones en total) con <strong>Temperatura 0</strong> y <strong>Think desactivado</strong>. <strong>Qwen3 4B</strong> sostiene una velocidad media de <strong>34,17 tok/s</strong> (un <strong>72,4 % más rápido</strong> que los <strong>19,82 tok/s</strong> de Qwen3 8B) y mejora la latencia hasta el primer token (TTFT) de <strong>0,41 s</strong> a <strong>0,26 s</strong>.
+      </p>
+
+      <!-- Tabla de medias -->
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white">
+            <tr>
+              <th class="px-4 py-3.5">Pregunta del benchmark</th>
+              <th class="px-4 py-3.5 text-center text-blue-300">Qwen3 4B · 1.er token</th>
+              <th class="px-4 py-3.5 text-center text-blue-300">Qwen3 4B · tok/s</th>
+              <th class="px-4 py-3.5 text-center text-amber-300">Qwen3 8B · 1.er token</th>
+              <th class="px-4 py-3.5 text-center text-amber-300">Qwen3 8B · tok/s</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">1. Fotosíntesis (3 frases)</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,37 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-blue-700">34,56 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,28 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-amber-700">20,11 tok/s</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">2. Cinco consejos para estudiar</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,29 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-blue-700">34,08 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,54 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-amber-700">19,47 tok/s</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">3. Traducción al inglés</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,12 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-blue-700">33,90 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,22 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-amber-700">19,85 tok/s</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">4. Problema del tren (9:40 + 2 h 35 m)</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,38 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-blue-700">34,14 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,73 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-amber-700">19,43 tok/s</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-900">5. Poema de 4 versos sobre la lluvia</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,15 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-blue-700">34,18 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs">0,27 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs font-bold text-amber-700">20,23 tok/s</td>
+            </tr>
+            <tr class="bg-slate-900 font-bold text-white">
+              <td class="px-4 py-3">Media global (30 ejecuciones)</td>
+              <td class="px-4 py-3 text-center font-mono text-xs text-blue-300">0,26 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs text-blue-300">34,17 tok/s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs text-amber-300">0,41 s</td>
+              <td class="px-4 py-3 text-center font-mono text-xs text-amber-300">19,82 tok/s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Gráfica interactiva recreada (con selector de vista, tooltip en hover/tap y comparación dinámica) -->
+      <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-base font-bold text-slate-900 sm:text-lg">Benchmark LM Studio — Qwen3 4B vs Qwen3 8B (Q4_K_M)</h4>
+            <p class="text-xs text-slate-500">Pasa el ratón o toca cualquier barra para inspeccionar los valores exactos de cada pregunta</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
+            <button type="button" onclick="setChartMode('both')" id="chart-btn-both" class="rounded-lg bg-blue-600 px-3 py-1 font-mono text-xs font-semibold text-white transition">Ambas métricas</button>
+            <button type="button" onclick="setChartMode('tps')" id="chart-btn-tps" class="rounded-lg px-3 py-1 font-mono text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Solo tok/s</button>
+            <button type="button" onclick="setChartMode('ttft')" id="chart-btn-ttft" class="rounded-lg px-3 py-1 font-mono text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Solo TTFT (s)</button>
+          </div>
+        </div>
+
+        <!-- Barra de inspección interactiva (Tooltip dinámico) -->
+        <div id="chart-inspector" class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs">
+          <span class="font-semibold text-slate-800" id="inspector-title">Media global (P1–P5 · 3 ejecuciones por pregunta)</span>
+          <div class="flex flex-wrap items-center gap-3 font-mono">
+            <span class="inline-flex items-center gap-1.5 text-blue-700 font-semibold"><span class="h-2.5 w-2.5 rounded-xs bg-blue-600"></span><span id="inspector-4b">Qwen3 4B: 34,17 tok/s · TTFT 0,26 s</span></span>
+            <span class="inline-flex items-center gap-1.5 text-amber-700 font-semibold"><span class="h-2.5 w-2.5 rounded-xs bg-amber-500"></span><span id="inspector-8b">Qwen3 8B: 19,82 tok/s · TTFT 0,41 s</span></span>
+          </div>
+        </div>
+
+        <!-- Contenedor de las dos subgráficas interactivas -->
+        <div id="charts-grid" class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- Subgráfica 1: Velocidad de generación (tok/s) -->
+          <div id="chart-card-tps" class="rounded-2xl border border-slate-200 bg-white p-4">
+            <p class="text-center text-sm font-bold text-slate-900">Velocidad de generación (tok/s)</p>
+            <svg viewBox="0 0 420 270" class="mt-2 h-auto w-full" role="img" aria-label="Gráfica de velocidad de generación en tok/s">
+              <!-- Ejes y líneas guía (0 a 40 -> 200px altura, 5px por tok/s) -->
+              <line x1="42" y1="225" x2="398" y2="225" stroke="#94a3b8" stroke-width="1.2"/>
+              <line x1="42" y1="175" x2="398" y2="175" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="125" x2="398" y2="125" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="75" x2="398" y2="75" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="25" x2="398" y2="25" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+
+              <text x="34" y="229" text-anchor="end" font-size="11" fill="#64748b">0</text>
+              <text x="34" y="179" text-anchor="end" font-size="11" fill="#64748b">10</text>
+              <text x="34" y="129" text-anchor="end" font-size="11" fill="#64748b">20</text>
+              <text x="34" y="79" text-anchor="end" font-size="11" fill="#64748b">30</text>
+              <text x="34" y="29" text-anchor="end" font-size="11" fill="#64748b">40</text>
+
+              <!-- P1: 34.56 (h=172.8) y 20.11 (h=100.55) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(0)" onclick="inspectQuestion(0)">
+                <rect x="56" y="52.2" width="22" height="172.8" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="67" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">34,6</text>
+                <rect x="81" y="124.45" width="22" height="100.55" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="92" y="119" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">20,1</text>
+                <text x="79.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P1</text>
+              </g>
+
+              <!-- P2: 34.08 (h=170.4) y 19.47 (h=97.35) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(1)" onclick="inspectQuestion(1)">
+                <rect x="126" y="54.6" width="22" height="170.4" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="137" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">34,1</text>
+                <rect x="151" y="127.65" width="22" height="97.35" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="162" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">19,5</text>
+                <text x="149.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P2</text>
+              </g>
+
+              <!-- P3: 33.90 (h=169.5) y 19.85 (h=99.25) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(2)" onclick="inspectQuestion(2)">
+                <rect x="196" y="55.5" width="22" height="169.5" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="207" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">33,9</text>
+                <rect x="221" y="125.75" width="22" height="99.25" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="232" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">19,9</text>
+                <text x="219.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P3</text>
+              </g>
+
+              <!-- P4: 34.14 (h=170.7) y 19.43 (h=97.15) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(3)" onclick="inspectQuestion(3)">
+                <rect x="266" y="54.3" width="22" height="170.7" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="277" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">34,1</text>
+                <rect x="291" y="127.85" width="22" height="97.15" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="302" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">19,4</text>
+                <text x="289.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P4</text>
+              </g>
+
+              <!-- P5: 34.18 (h=170.9) y 20.23 (h=101.15) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(4)" onclick="inspectQuestion(4)">
+                <rect x="336" y="54.1" width="22" height="170.9" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="347" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">34,2</text>
+                <rect x="361" y="123.85" width="22" height="101.15" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="372" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">20,2</text>
+                <text x="359.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P5</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Subgráfica 2: Tiempo hasta el primer token (TTFT) -->
+          <div id="chart-card-ttft" class="rounded-2xl border border-slate-200 bg-white p-4">
+            <p class="text-center text-sm font-bold text-slate-900">Tiempo hasta el 1.er token — TTFT (s)</p>
+            <svg viewBox="0 0 420 270" class="mt-2 h-auto w-full" role="img" aria-label="Gráfica de tiempo hasta el primer token en segundos">
+              <!-- Ejes y líneas guía (0 a 0.8s -> 200px altura, 250px por segundo) -->
+              <line x1="42" y1="225" x2="398" y2="225" stroke="#94a3b8" stroke-width="1.2"/>
+              <line x1="42" y1="175" x2="398" y2="175" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="125" x2="398" y2="125" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="75" x2="398" y2="75" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+              <line x1="42" y1="25" x2="398" y2="25" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+
+              <text x="34" y="229" text-anchor="end" font-size="11" fill="#64748b">0,0</text>
+              <text x="34" y="179" text-anchor="end" font-size="11" fill="#64748b">0,2</text>
+              <text x="34" y="129" text-anchor="end" font-size="11" fill="#64748b">0,4</text>
+              <text x="34" y="79" text-anchor="end" font-size="11" fill="#64748b">0,6</text>
+              <text x="34" y="29" text-anchor="end" font-size="11" fill="#64748b">0,8</text>
+
+              <!-- P1: 0.37 (h=92.5) y 0.28 (h=70) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(0)" onclick="inspectQuestion(0)">
+                <rect x="56" y="132.5" width="22" height="92.5" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="67" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">0,37</text>
+                <rect x="81" y="155" width="22" height="70" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="92" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">0,28</text>
+                <text x="79.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P1</text>
+              </g>
+
+              <!-- P2: 0.29 (h=72.5) y 0.54 (h=135) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(1)" onclick="inspectQuestion(1)">
+                <rect x="126" y="152.5" width="22" height="72.5" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="137" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">0,29</text>
+                <rect x="151" y="90" width="22" height="135" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="162" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">0,54</text>
+                <text x="149.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P2</text>
+              </g>
+
+              <!-- P3: 0.12 (h=30) y 0.22 (h=55) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(2)" onclick="inspectQuestion(2)">
+                <rect x="196" y="195" width="22" height="30" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="207" y="189" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">0,12</text>
+                <rect x="221" y="170" width="22" height="55" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="232" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">0,22</text>
+                <text x="219.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P3</text>
+              </g>
+
+              <!-- P4: 0.38 (h=95) y 0.73 (h=182.5) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(3)" onclick="inspectQuestion(3)">
+                <rect x="266" y="130" width="22" height="95" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="277" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">0,38</text>
+                <rect x="291" y="42.5" width="22" height="182.5" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="302" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">0,73</text>
+                <text x="289.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P4</text>
+              </g>
+
+              <!-- P5: 0.15 (h=37.5) y 0.27 (h=67.5) -->
+              <g class="cursor-pointer" onmouseenter="inspectQuestion(4)" onclick="inspectQuestion(4)">
+                <rect x="336" y="187.5" width="22" height="37.5" rx="4" fill="#2563eb" class="transition-opacity hover:opacity-85"/>
+                <text x="347" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">0,15</text>
+                <rect x="361" y="157.5" width="22" height="67.5" rx="4" fill="#f59e0b" class="transition-opacity hover:opacity-85"/>
+                <text x="372" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">0,27</text>
+                <text x="359.5" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">P5</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <p class="mt-3 text-center font-mono text-[11px] text-slate-500">
+          P1: Fotosíntesis · P2: Cinco consejos · P3: Traducción · P4: Tren · P5: Poema | Media global: 34,17 vs 19,82 tok/s · 0,26 vs 0,41 s
+        </p>
+      </div>
+
+      <!-- Visor organizado para las 30 capturas del Benchmark (sin ocupar toda la página de golpe) -->
+      <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Evidencias del Benchmark (30 capturas completas)</span>
+            <p class="mt-1 text-xs text-slate-600">Selecciona modelo o pregunta para filtrar las capturas · Haz clic en cualquier imagen para ampliar</p>
+          </div>
+
+          <!-- Filtros rápidos por modelo -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="filterBenchmark('4b')" id="bench-tab-4b" class="rounded-xl bg-blue-600 px-3 py-1.5 font-mono text-xs font-semibold text-white shadow-xs transition">Qwen3 4B (15)</button>
+            <button type="button" onclick="filterBenchmark('8b')" id="bench-tab-8b" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 transition hover:bg-slate-100">Qwen3 8B (15)</button>
+            <button type="button" onclick="filterBenchmark('all')" id="bench-tab-all" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 transition hover:bg-slate-100">Ver las 30</button>
+          </div>
+        </div>
+
+        <!-- Filtro secundario por pregunta -->
+        <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200/80 pt-3">
+          <span class="mr-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pregunta:</span>
+          <button type="button" onclick="filterBenchQuestion('all')" id="q-filter-all" class="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs font-semibold text-white">Todas</button>
+          <button type="button" onclick="filterBenchQuestion('1')" id="q-filter-1" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100">P1 · Fotosíntesis</button>
+          <button type="button" onclick="filterBenchQuestion('2')" id="q-filter-2" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100">P2 · Consejos</button>
+          <button type="button" onclick="filterBenchQuestion('3')" id="q-filter-3" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100">P3 · Traducción</button>
+          <button type="button" onclick="filterBenchQuestion('4')" id="q-filter-4" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100">P4 · Tren</button>
+          <button type="button" onclick="filterBenchQuestion('5')" id="q-filter-5" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100">P5 · Poema</button>
+        </div>
+
+        <!-- Cuadrícula dinámica de las 30 capturas (3 columnas en escritorio, altura controlada h-64) -->
+        <div id="benchmark-gallery" class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MUESTREO ==================== -->
+    <section id="muestreo" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 4 · 6 capturas</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">4. Parámetros de muestreo (Temperatura y Top K)</h3>
+        </div>
+        <span class="rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-semibold text-indigo-700">Qwen3 4B · «Una maleta sin dueño»</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Con el primer modelo del Grupo 6 (<strong>Qwen3 4B Q4_K_M</strong>, <strong>Think desactivado</strong>) lanzamos el prompt <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">Escribe el principio de un cuento sobre una maleta sin dueño.</code> variando temperatura y <em>Top K</em>. En todas las pruebas se mantiene una atmósfera de misterio en torno a la maleta abandonada, pero cambia el grado de apertura creativa y determinismo:
+      </p>
+
+      <ul class="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:text-sm">
+        <li class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <strong class="font-semibold text-slate-900">Temperatura 0.2:</strong> Relato más contenido y predecible (almacén abandonado, comerciante Carlos), con fórmulas narrativas muy habituales y cierre ordenado (363 tokens).
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <strong class="font-semibold text-slate-900">Temperatura 1:</strong> Punto intermedio equilibrado; mantiene coherencia, pero introduce mayor variedad de elementos (albergue, cerradura de plata, caja de cartas y llave hacia un secreto familiar, 515 tokens).
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <strong class="font-semibold text-slate-900">Temperatura 1.6:</strong> Mayor dispersión léxica e imágenes más arriesgadas o forzadas (maleta con «ojos vidriados» que vaga por la ciudad y el personaje Tomás).
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <strong class="font-semibold text-slate-900">Temperatura 1 + Top K 1:</strong> Al restringir la selección al único candidato más probable en cada paso, el muestreo se vuelve determinista y produce exactamente el mismo relato (344 tokens) al repetirlo en condiciones limpias.
+        </li>
+      </ul>
+
+      <!-- Galería de 6 capturas (la que sale de la lista de chats la última) -->
+      <div class="mt-6 rounded-2xl border border-indigo-200/80 bg-indigo-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas de muestreo (6 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-1.png"
+                alt="Captura 1 de 6 de muestreo: Temperatura 0.2"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/6 · Temperatura 0.2 (relato contenido y predecible)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-2.png"
+                alt="Captura 2 de 6 de muestreo: Temperatura 1"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/6 · Temperatura 1 (equilibrio coherencia / creatividad)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-3.png"
+                alt="Captura 3 de 6 de muestreo: Temperatura 1.6"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-3.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              3/6 · Temperatura 1.6 (mayor dispersión léxica)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-4.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-4.png"
+                alt="Captura 4 de 6 de muestreo: Temperatura 1 + Top K 1 (primera ejecución)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-4.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              4/6 · Temperatura 1 + Top K 1 · Ejecución 1
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-5.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-5.png"
+                alt="Captura 5 de 6 de muestreo: Temperatura 1 + Top K 1 (repetición determinista)"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-5.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              5/6 · Temperatura 1 + Top K 1 · Repetición idéntica (344 tokens)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/04-muestreo-6.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/04-muestreo-6.png"
+                alt="Captura 6 de 6 de muestreo: Lista de chats de las pruebas realizadas"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F04-muestreo-6.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              6/6 · Historial de chats de las pruebas de muestreo
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. DOCUMENTO (REGLAMENTO DEL PLANETARIO) ==================== -->
+    <section id="documento" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 5 · 3 capturas</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">5. Consulta sobre documento adjunto (Planetario)</h3>
+        </div>
+        <span class="rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-700">reglamento-planetario.txt · Grupo 6</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Guardamos el reglamento oficial en <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">reglamento-planetario.txt</code>, lo adjuntamos en un chat limpio con <strong>Qwen3 4B (Q4_K_M)</strong> y formulamos las tres preguntas asignadas al <strong>Grupo 6</strong> más una pregunta fuera del texto para verificar que no alucina. Todas las respuestas fueron correctas:
+      </p>
+
+      <!-- Tarjetas de preguntas y verificación -->
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <span class="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800">a) Correcta · Cálculo exacto</span>
+          <p class="mt-2 text-sm font-bold text-slate-900">¿Cuánto se ahorran seis personas con tarifa reducida frente a la general?</p>
+          <p class="mt-1 text-xs text-slate-600 sm:text-sm"><strong>15,00 €</strong> (6,40 € − 3,90 € = 2,50 € por persona × 6).</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <span class="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800">b) Correcta · Art. 1</span>
+          <p class="mt-2 text-sm font-bold text-slate-900">¿Qué día de la semana está siempre cerrado?</p>
+          <p class="mt-1 text-xs text-slate-600 sm:text-sm"><strong>Los lunes</strong> (además del 1 de enero, 24 de junio y 25 de diciembre).</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <span class="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800">c) Correcta · Art. 2</span>
+          <p class="mt-2 text-sm font-bold text-slate-900">¿Cuál es la última sesión de un domingo?</p>
+          <p class="mt-1 text-xs text-slate-600 sm:text-sm"><strong>17:15 h</strong> («Tormentas solares»; la de las 18:45 h solo es viernes y sábados).</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <span class="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800">d) Correcta · Sin alucinación</span>
+          <p class="mt-2 text-sm font-bold text-slate-900">¿Hay cafetería o consigna? (Pregunta fuera del texto)</p>
+          <p class="mt-1 text-xs text-slate-600 sm:text-sm">El modelo indica con precisión que <strong>no se menciona</strong> ni cafetería ni consigna en el reglamento.</p>
+        </div>
+      </div>
+
+      <!-- Galería de 3 capturas -->
+      <div class="mt-6 rounded-2xl border border-emerald-200/80 bg-emerald-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas del documento y chat (3 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/05-documento-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/05-documento-1.png"
+                alt="Captura 1 de 3: Archivo reglamento-planetario.txt en texto plano"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F05-documento-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/3 · Archivo reglamento-planetario.txt (8 artículos)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/05-documento-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/05-documento-2.png"
+                alt="Captura 2 de 3: Archivo adjunto y envío de las 4 preguntas en LM Studio"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F05-documento-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/3 · Adjunto en LM Studio + las 4 preguntas (a–d)
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md sm:col-span-2">
+            <button type="button" onclick="openLightbox('img/05-documento-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/05-documento-3.png"
+                alt="Captura 3 de 3: Respuestas correctas de Qwen3 4B sobre el reglamento"
+                onerror="this.onerror=null;this.src='https://placehold.co/960x420/1e293b/f8fafc?text=img%2F05-documento-3.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              3/3 · Respuestas verificadas (15 €, Lunes, 17:15 h y sin cafetería/consigna)
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PRESET ==================== -->
+    <section id="preset" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 6 · 1 captura</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">6. Creación de Preset con System Prompt de uso real</h3>
+        </div>
+        <span class="rounded-full bg-purple-50 px-3 py-1 font-mono text-xs font-semibold text-purple-700">Preset: DAM-Asistente</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Creamos y guardamos el <em>preset</em> <strong>DAM-Asistente</strong> en LM Studio con un <em>System Prompt</em> orientado al apoyo técnico de 2.º de DAM (47 tokens de sistema). Al probarlo con una consulta sobre revisión de <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">JOIN</code> en SQL, el modelo adopta el tono directo y estructurado por pasos pedido en la instrucción, aunque en la revisión manual detectamos pequeñas erratas en los ejemplos SQL de relleno que conviene revisar antes de copiar código.
+      </p>
+
+      <!-- Bloque con el System Prompt guardado -->
+      <div class="mt-5 rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-purple-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-purple-300">System Prompt guardado en «DAM-Asistente»</span>
+          <button type="button" onclick="copyPromptText('system-prompt-txt', this)" class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white transition hover:bg-white/20">Copiar System Prompt</button>
+        </div>
+        <p id="system-prompt-txt" class="mt-2.5 font-mono text-xs leading-relaxed text-purple-100 sm:text-sm">Eres un asistente técnico para un alumno de 2.º de DAM. Responde en español claro y directo, prioriza ejemplos prácticos y señala si falta algún dato antes de dar una solución.</p>
+      </div>
+
+      <!-- 1 captura -->
+      <div class="mt-6 rounded-2xl border border-purple-200/80 bg-purple-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-purple-700 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Captura del Preset guardado (1 imagen)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en la imagen para ampliar</span>
+        </div>
+
+        <figure class="group mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+          <button type="button" onclick="openLightbox('img/06-preset-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+            <img
+              src="img/06-preset-1.png"
+              alt="Captura 1 de 1: Preset DAM-Asistente guardado y probado en LM Studio"
+              onerror="this.onerror=null;this.src='https://placehold.co/960x480/1e293b/f8fafc?text=img%2F06-preset-1.png';"
+              class="mx-auto h-96 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+            />
+          </button>
+          <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+            1/1 · Preset «DAM-Asistente» activo en LM Studio con respuesta estructurada para 2.º de DAM
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 7. EXPERIMENTO (GRUPO 6: 50 TOKENS) ==================== -->
+    <section id="experimento" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 7 · 3 capturas</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">7. Experimento del Grupo 6: Límite de salida a 50 tokens</h3>
+        </div>
+        <span class="rounded-full bg-amber-50 px-3 py-1 font-mono text-xs font-semibold text-amber-800">Max Predicted Tokens: 50</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Limpiamos el <em>System Prompt</em>, activamos <strong>Limitar Longitud de Respuesta a 50 tokens</strong> y repetimos las preguntas <strong>1</strong> (fotosíntesis) y <strong>5</strong> (poema de cuatro versos sobre la lluvia). Al alcanzar exactamente los 50 tokens generados, LM Studio detiene la inferencia con <code class="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-800">Stop reason: Max Predicted Tokens Reached</code>:
+      </p>
+
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Pregunta 1 · Fotosíntesis</p>
+          <p class="mt-1 text-sm text-slate-700">
+            En nuestro benchmark necesitaba 89–100 tokens; con el tope de 50 se corta a mitad de la segunda frase (<em>«...absorben dióxido de carbono del aire y agua»</em>) sin cerrar la explicación.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Pregunta 5 · Poema de 4 versos</p>
+          <p class="mt-1 text-sm text-slate-700">
+            Al emplear versos más largos que en el benchmark (donde rondaba 51–58 tokens), el cuarto verso queda truncado a mitad de palabra (<em>«y el viento llev»</em>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Galería de 3 capturas -->
+      <div class="mt-6 rounded-2xl border border-amber-200/80 bg-amber-50/30 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-600 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">Capturas del experimento de 50 tokens (3 imágenes)</span>
+          <span class="font-mono text-xs text-slate-600">Haz clic en cualquier imagen para ampliar</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/07-experimento-1.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/07-experimento-1.png"
+                alt="Captura 1 de 3: Configuración Limitar Longitud de Respuesta a 50 tokens"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F07-experimento-1.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              1/3 · Ajuste activo: Limitar Longitud de Respuesta = 50
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('img/07-experimento-2.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/07-experimento-2.png"
+                alt="Captura 2 de 3: Pregunta 1 (Fotosíntesis) cortada a 50 tokens"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x480/1e293b/f8fafc?text=img%2F07-experimento-2.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              2/3 · Pregunta 1 truncada · Max Predicted Tokens Reached
+            </figcaption>
+          </figure>
+
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md sm:col-span-2">
+            <button type="button" onclick="openLightbox('img/07-experimento-3.png')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="img/07-experimento-3.png"
+                alt="Captura 3 de 3: Pregunta 5 (Poema) cortada en el cuarto verso a 50 tokens"
+                onerror="this.onerror=null;this.src='https://placehold.co/960x420/1e293b/f8fafc?text=img%2F07-experimento-3.png';"
+                class="mx-auto h-80 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-600">
+              3/3 · Pregunta 5 truncada a mitad del cuarto verso (50 tokens)
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CONCLUSIÓN ==================== -->
+    <section id="conclusion" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Apartado 8</span>
+          <h3 class="text-xl font-bold text-slate-900 sm:text-2xl">8. Conclusión</h3>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700">Síntesis del Grupo 6</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+        Según nuestras mediciones en LM Studio, el mayor compromiso entre rendimiento y soltura en el equipo de referencia (Mac mini M4 con 16 GB de memoria unificada) lo ofrece <strong>Qwen3 4B (Q4_K_M)</strong>, con una media de <strong>34,17 tok/s</strong>, <strong>~0,26 s</strong> hasta el primer token y un consumo estimado contenido (<strong>2,62 GB</strong> a 4 096 tokens y <strong>3,84 GB</strong> a 32 768). <strong>Qwen3 8B (Q4_K_M)</strong> aporta mayor margen para redacciones más cuidadas, pero penaliza en velocidad (<strong>19,82 tok/s</strong> de media y <strong>~0,41 s</strong> de primer token) y memoria (<strong>5,21 GB</strong> y <strong>7,15 GB</strong>). En las pruebas de muestreo, reglamento y límite de 50 tokens se confirma que los ajustes locales cambian mucho el resultado desde el determinismo de <em>Top K 1</em> hasta los cortes por longitud y que conviene revisar siempre las salidas a mano antes de darlas por válidas.
+      </p>
+    </section>
+
+    <!-- ==================== 9. USO DE IA ==================== -->
+    <section id="uso-ia" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-slate-900 p-6 text-slate-200 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Apartado 9 · Transparencia</span>
+          <h3 class="text-xl font-bold text-white sm:text-2xl">9. Declaración de uso de IA</h3>
+        </div>
+        <span class="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-medium text-slate-300">LM Studio · Asistente Web</span>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+        Para realizar esta práctica hemos utilizado <strong>LM Studio</strong> en local para ejecutar los modelos y un <strong>asistente de IA en web</strong> como apoyo para ordenar el borrador del Grupo 6, calcular medias, generar la gráfica comparativa y revisar la redacción de los apartados. Por nuestra parte, comprobamos las estimaciones de memoria y métricas de rendimiento, contrastamos las respuestas del reglamento del planetario frente al texto original, verificamos el efecto del muestreo y del recorte a 50 tokens, y ajustamos las capturas y notas de entorno para dejar el documento listo antes de pasarlo a la web.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Pie de página limpio (sin datos personales según normas del curso) -->
+  <footer class="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="font-medium text-slate-700">Práctica 14 · Tu laboratorio de IA local — Grupo 6</p>
+      <p class="mt-1">Módulo 14 · LM Studio y Ollama · Documentación pública para GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox / Visor modal a pantalla completa con zoom y navegación entre las 51 capturas -->
+  <div id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/90 px-4 py-3 text-white sm:px-6">
+      <div class="min-w-0 flex-1">
+        <p id="lightboxCounter" class="font-mono text-[11px] uppercase tracking-wider text-blue-300">Captura 1 de 51</p>
+        <p id="lightboxCaption" class="truncate text-xs font-semibold text-white sm:text-sm">Vista ampliada</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="navigateLightbox(-1)" class="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white transition hover:bg-white/20" title="Captura anterior (←)">← Anterior</button>
+        <button type="button" onclick="navigateLightbox(1)" class="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-medium text-white transition hover:bg-white/20" title="Siguiente captura (→)">Siguiente →</button>
+        <button type="button" id="zoomToggleBtn" onclick="toggleLightboxZoom()" class="rounded-lg border border-blue-400/30 bg-blue-600/30 px-3 py-1.5 font-mono text-xs font-semibold text-blue-200 transition hover:bg-blue-600/50">Zoom 150%</button>
+        <button type="button" onclick="closeLightbox()" class="rounded-lg bg-rose-600 px-3 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-rose-500" title="Cerrar (Esc)">Cerrar ✕</button>
+      </div>
+    </div>
+
+    <div id="lightboxStage" onclick="if(event.target === this) closeLightbox()" class="flex-1 overflow-auto p-4 sm:p-8">
+      <div class="flex min-h-full items-center justify-center">
+        <img
+          id="lightboxImg"
+          src=""
+          alt="Captura ampliada"
+          onclick="toggleLightboxZoom()"
+          class="max-h-[82vh] w-auto max-w-full cursor-zoom-in rounded-xl border border-white/15 bg-slate-900 shadow-2xl transition-all duration-200"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Datos exactos para la gráfica interactiva del Benchmark
+    const BENCHMARK_QUESTIONS = [
+      {
+        title: 'P1 · Fotosíntesis (3 frases)',
+        m4: 'Qwen3 4B: 34,56 tok/s · TTFT 0,37 s',
+        m8: 'Qwen3 8B: 20,11 tok/s · TTFT 0,28 s'
+      },
+      {
+        title: 'P2 · Cinco consejos para estudiar mejor',
+        m4: 'Qwen3 4B: 34,08 tok/s · TTFT 0,29 s',
+        m8: 'Qwen3 8B: 19,47 tok/s · TTFT 0,54 s'
+      },
+      {
+        title: 'P3 · Traducción al inglés (examen de Historia)',
+        m4: 'Qwen3 4B: 33,90 tok/s · TTFT 0,12 s',
+        m8: 'Qwen3 8B: 19,85 tok/s · TTFT 0,22 s'
+      },
+      {
+        title: 'P4 · Problema del tren (9:40 + 2 h 35 min)',
+        m4: 'Qwen3 4B: 34,14 tok/s · TTFT 0,38 s',
+        m8: 'Qwen3 8B: 19,43 tok/s · TTFT 0,73 s'
+      },
+      {
+        title: 'P5 · Poema de cuatro versos sobre la lluvia',
+        m4: 'Qwen3 4B: 34,18 tok/s · TTFT 0,15 s',
+        m8: 'Qwen3 8B: 20,23 tok/s · TTFT 0,27 s'
+      }
+    ];
+
+    function inspectQuestion(idx) {
+      const q = BENCHMARK_QUESTIONS[idx];
+      if (!q) return;
+      document.getElementById('inspector-title').textContent = q.title;
+      document.getElementById('inspector-4b').textContent = q.m4;
+      document.getElementById('inspector-8b').textContent = q.m8;
+    }
+
+    function setChartMode(mode) {
+      const cardTps = document.getElementById('chart-card-tps');
+      const cardTtft = document.getElementById('chart-card-ttft');
+      const grid = document.getElementById('charts-grid');
+      ['both', 'tps', 'ttft'].forEach((m) => {
+        const btn = document.getElementById(`chart-btn-${m}`);
+        if (m === mode) {
+          btn.className = 'rounded-lg bg-blue-600 px-3 py-1 font-mono text-xs font-semibold text-white transition';
+        } else {
+          btn.className = 'rounded-lg px-3 py-1 font-mono text-xs font-semibold text-slate-600 transition hover:bg-slate-100';
+        }
+      });
+
+      if (mode === 'both') {
+        grid.className = 'mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2';
+        cardTps.classList.remove('hidden');
+        cardTtft.classList.remove('hidden');
+      } else if (mode === 'tps') {
+        grid.className = 'mt-4 grid grid-cols-1 gap-5';
+        cardTps.classList.remove('hidden');
+        cardTtft.classList.add('hidden');
+      } else {
+        grid.className = 'mt-4 grid grid-cols-1 gap-5';
+        cardTps.classList.add('hidden');
+        cardTtft.classList.remove('hidden');
+      }
+    }
+
+    // Catálogo de las 30 capturas del Benchmark (15 de Qwen3 4B + 15 de Qwen3 8B)
+    const BENCHMARK_CAPTURES = [
+      // Qwen3 4B (15)
+      { model: '4b', q: '1', run: 1, src: 'img/03-bench-4b-p1-1.png', label: 'Qwen3 4B · P1 Fotosíntesis · Ejec. 1 (34,01 tok/s · 0,23s)' },
+      { model: '4b', q: '1', run: 2, src: 'img/03-bench-4b-p1-2.png', label: 'Qwen3 4B · P1 Fotosíntesis · Ejec. 2 (35,31 tok/s · 0,34s)' },
+      { model: '4b', q: '1', run: 3, src: 'img/03-bench-4b-p1-3.png', label: 'Qwen3 4B · P1 Fotosíntesis · Ejec. 3 (34,36 tok/s · 0,55s)' },
+      { model: '4b', q: '2', run: 1, src: 'img/03-bench-4b-p2-1.png', label: 'Qwen3 4B · P2 Consejos · Ejec. 1 (34,63 tok/s · 0,14s)' },
+      { model: '4b', q: '2', run: 2, src: 'img/03-bench-4b-p2-2.png', label: 'Qwen3 4B · P2 Consejos · Ejec. 2 (34,09 tok/s · 0,10s)' },
+      { model: '4b', q: '2', run: 3, src: 'img/03-bench-4b-p2-3.png', label: 'Qwen3 4B · P2 Consejos · Ejec. 3 (33,53 tok/s · 0,64s)' },
+      { model: '4b', q: '3', run: 1, src: 'img/03-bench-4b-p3-1.png', label: 'Qwen3 4B · P3 Traducción · Ejec. 1 (33,76 tok/s · 0,10s)' },
+      { model: '4b', q: '3', run: 2, src: 'img/03-bench-4b-p3-2.png', label: 'Qwen3 4B · P3 Traducción · Ejec. 2 (34,02 tok/s · 0,10s)' },
+      { model: '4b', q: '3', run: 3, src: 'img/03-bench-4b-p3-3.png', label: 'Qwen3 4B · P3 Traducción · Ejec. 3 (33,92 tok/s · 0,17s)' },
+      { model: '4b', q: '4', run: 1, src: 'img/03-bench-4b-p4-1.png', label: 'Qwen3 4B · P4 Tren · Ejec. 1 (34,84 tok/s · 0,17s)' },
+      { model: '4b', q: '4', run: 2, src: 'img/03-bench-4b-p4-2.png', label: 'Qwen3 4B · P4 Tren · Ejec. 2 (34,14 tok/s · 0,18s)' },
+      { model: '4b', q: '4', run: 3, src: 'img/03-bench-4b-p4-3.png', label: 'Qwen3 4B · P4 Tren · Ejec. 3 (33,45 tok/s · 0,78s)' },
+      { model: '4b', q: '5', run: 1, src: 'img/03-bench-4b-p5-1.png', label: 'Qwen3 4B · P5 Poema · Ejec. 1 (33,36 tok/s · 0,10s)' },
+      { model: '4b', q: '5', run: 2, src: 'img/03-bench-4b-p5-2.png', label: 'Qwen3 4B · P5 Poema · Ejec. 2 (34,66 tok/s · 0,10s)' },
+      { model: '4b', q: '5', run: 3, src: 'img/03-bench-4b-p5-3.png', label: 'Qwen3 4B · P5 Poema · Ejec. 3 (34,52 tok/s · 0,26s)' },
+      // Qwen3 8B (15)
+      { model: '8b', q: '1', run: 1, src: 'img/03-bench-8b-p1-1.png', label: 'Qwen3 8B · P1 Fotosíntesis · Ejec. 1 (20,20 tok/s · 0,07s)' },
+      { model: '8b', q: '1', run: 2, src: 'img/03-bench-8b-p1-2.png', label: 'Qwen3 8B · P1 Fotosíntesis · Ejec. 2 (20,22 tok/s · 0,17s)' },
+      { model: '8b', q: '1', run: 3, src: 'img/03-bench-8b-p1-3.png', label: 'Qwen3 8B · P1 Fotosíntesis · Ejec. 3 (19,90 tok/s · 0,59s)' },
+      { model: '8b', q: '2', run: 1, src: 'img/03-bench-8b-p2-1.png', label: 'Qwen3 8B · P2 Consejos · Ejec. 1 (19,43 tok/s · 0,17s)' },
+      { model: '8b', q: '2', run: 2, src: 'img/03-bench-8b-p2-2.png', label: 'Qwen3 8B · P2 Consejos · Ejec. 2 (19,51 tok/s · 0,17s)' },
+      { model: '8b', q: '2', run: 3, src: 'img/03-bench-8b-p2-3.png', label: 'Qwen3 8B · P2 Consejos · Ejec. 3 (19,46 tok/s · 1,29s)' },
+      { model: '8b', q: '3', run: 1, src: 'img/03-bench-8b-p3-1.png', label: 'Qwen3 8B · P3 Traducción · Ejec. 1 (19,95 tok/s · 0,17s)' },
+      { model: '8b', q: '3', run: 2, src: 'img/03-bench-8b-p3-2.png', label: 'Qwen3 8B · P3 Traducción · Ejec. 2 (19,30 tok/s · 0,18s)' },
+      { model: '8b', q: '3', run: 3, src: 'img/03-bench-8b-p3-3.png', label: 'Qwen3 8B · P3 Traducción · Ejec. 3 (20,31 tok/s · 0,31s)' },
+      { model: '8b', q: '4', run: 1, src: 'img/03-bench-8b-p4-1.png', label: 'Qwen3 8B · P4 Tren · Ejec. 1 (19,66 tok/s · 0,30s)' },
+      { model: '8b', q: '4', run: 2, src: 'img/03-bench-8b-p4-2.png', label: 'Qwen3 8B · P4 Tren · Ejec. 2 (19,70 tok/s · 0,31s)' },
+      { model: '8b', q: '4', run: 3, src: 'img/03-bench-8b-p4-3.png', label: 'Qwen3 8B · P4 Tren · Ejec. 3 (18,93 tok/s · 1,58s)' },
+      { model: '8b', q: '5', run: 1, src: 'img/03-bench-8b-p5-1.png', label: 'Qwen3 8B · P5 Poema · Ejec. 1 (20,10 tok/s · 0,17s)' },
+      { model: '8b', q: '5', run: 2, src: 'img/03-bench-8b-p5-2.png', label: 'Qwen3 8B · P5 Poema · Ejec. 2 (20,34 tok/s · 0,17s)' },
+      { model: '8b', q: '5', run: 3, src: 'img/03-bench-8b-p5-3.png', label: 'Qwen3 8B · P5 Poema · Ejec. 3 (20,25 tok/s · 0,46s)' }
+    ];
+
+    let activeBenchModel = '4b';
+    let activeBenchQ = 'all';
+
+    function renderBenchmarkGallery() {
+      const container = document.getElementById('benchmark-gallery');
+      const filtered = BENCHMARK_CAPTURES.filter((item) => {
+        const matchModel = activeBenchModel === 'all' || item.model === activeBenchModel;
+        const matchQ = activeBenchQ === 'all' || item.q === activeBenchQ;
+        return matchModel && matchQ;
+      });
+
+      container.innerHTML = filtered.map((item) => {
+        const badgeClass = item.model === '4b' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-800';
+        return `
+          <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:border-blue-300 hover:shadow-md">
+            <button type="button" onclick="openLightbox('${item.src}')" class="block w-full cursor-zoom-in bg-slate-900/5 p-1.5 text-left focus:outline-none">
+              <img
+                src="${item.src}"
+                alt="${item.label}"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x360/1e293b/f8fafc?text=${encodeURIComponent(item.src)}';"
+                class="mx-auto h-60 w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.01]"
+              />
+            </button>
+            <figcaption class="border-t border-slate-100 ${badgeClass} px-3 py-2 font-mono text-[11px]">
+              ${item.label}
+            </figcaption>
+          </figure>
+        `;
+      }).join('');
+    }
+
+    function filterBenchmark(model) {
+      activeBenchModel = model;
+      ['4b', '8b', 'all'].forEach((m) => {
+        const btn = document.getElementById(`bench-tab-${m}`);
+        if (m === model) {
+          btn.className = 'rounded-xl bg-blue-600 px-3 py-1.5 font-mono text-xs font-semibold text-white shadow-xs transition';
+        } else {
+          btn.className = 'rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 transition hover:bg-slate-100';
+        }
+      });
+      renderBenchmarkGallery();
+    }
+
+    function filterBenchQuestion(q) {
+      activeBenchQ = q;
+      ['all', '1', '2', '3', '4', '5'].forEach((id) => {
+        const btn = document.getElementById(`q-filter-${id}`);
+        if (id === q) {
+          btn.className = 'rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs font-semibold text-white';
+        } else {
+          btn.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-600 hover:bg-slate-100';
+        }
+      });
+      renderBenchmarkGallery();
+    }
+
+    // Galería unificada de las 51 capturas (2 + 6 + 30 + 6 + 3 + 1 + 3) para navegación en Lightbox
+    const GALLERY_ITEMS = [
+      // 1. Hardware (2)
+      { src: 'img/01-hardware-1.png', caption: '1. Hardware (1/2) · LM Studio Settings → Hardware (Apple M4 · 11,84 GB VRAM)' },
+      { src: 'img/01-hardware-2.png', caption: '1. Hardware (2/2) · Información del Sistema macOS (Mac mini M4 · 16 GB)' },
+      // 2. Memoria estimada (6)
+      { src: 'img/02-memoria-1.png', caption: '2. Memoria (1/6) · Qwen3 4B (Q4_K_M) · Descarga (2,50 GB)' },
+      { src: 'img/02-memoria-2.png', caption: '2. Memoria (2/6) · Qwen3 4B · Contexto 4 096 → 2,62 GB' },
+      { src: 'img/02-memoria-3.png', caption: '2. Memoria (3/6) · Qwen3 4B · Contexto 32 768 → 3,84 GB' },
+      { src: 'img/02-memoria-4.png', caption: '2. Memoria (4/6) · Qwen3 8B (Q4_K_M) · Descarga (5,03 GB)' },
+      { src: 'img/02-memoria-5.png', caption: '2. Memoria (5/6) · Qwen3 8B · Contexto 4 096 → 5,21 GB' },
+      { src: 'img/02-memoria-6.png', caption: '2. Memoria (6/6) · Qwen3 8B · Contexto 32 768 → 7,15 GB' },
+      // 3. Benchmark (30)
+      ...BENCHMARK_CAPTURES.map((c, i) => ({ src: c.src, caption: `3. Benchmark (${i + 1}/30) · ${c.label}` })),
+      // 4. Muestreo (6)
+      { src: 'img/04-muestreo-1.png', caption: '4. Muestreo (1/6) · Temperatura 0.2' },
+      { src: 'img/04-muestreo-2.png', caption: '4. Muestreo (2/6) · Temperatura 1' },
+      { src: 'img/04-muestreo-3.png', caption: '4. Muestreo (3/6) · Temperatura 1.6' },
+      { src: 'img/04-muestreo-4.png', caption: '4. Muestreo (4/6) · Temperatura 1 + Top K 1 · Ejecución 1' },
+      { src: 'img/04-muestreo-5.png', caption: '4. Muestreo (5/6) · Temperatura 1 + Top K 1 · Repetición idéntica' },
+      { src: 'img/04-muestreo-6.png', caption: '4. Muestreo (6/6) · Lista de chats de las pruebas de muestreo' },
+      // 5. Documento (3)
+      { src: 'img/05-documento-1.png', caption: '5. Documento (1/3) · Archivo reglamento-planetario.txt' },
+      { src: 'img/05-documento-2.png', caption: '5. Documento (2/3) · Adjunto en LM Studio y preguntas a–d' },
+      { src: 'img/05-documento-3.png', caption: '5. Documento (3/3) · Respuestas verificadas del modelo' },
+      // 6. Preset (1)
+      { src: 'img/06-preset-1.png', caption: '6. Preset (1/1) · Preset DAM-Asistente guardado y probado' },
+      // 7. Experimento (3)
+      { src: 'img/07-experimento-1.png', caption: '7. Experimento (1/3) · Limitar Longitud de Respuesta = 50 tokens' },
+      { src: 'img/07-experimento-2.png', caption: '7. Experimento (2/3) · Pregunta 1 (Fotosíntesis) cortada a 50 tokens' },
+      { src: 'img/07-experimento-3.png', caption: '7. Experimento (3/3) · Pregunta 5 (Poema) cortada a 50 tokens' }
+    ];
+
+    let currentIndex = 0;
+    let isZoomed = false;
+
+    function renderLightbox() {
+      const item = GALLERY_ITEMS[currentIndex];
+      const img = document.getElementById('lightboxImg');
+      document.getElementById('lightboxCaption').textContent = item.caption;
+      document.getElementById('lightboxCounter').textContent = `Captura ${currentIndex + 1} de ${GALLERY_ITEMS.length}`;
+      img.src = item.src;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/1200x720/1e293b/f8fafc?text=${encodeURIComponent(item.src)}`;
+      };
+      setZoomState(false);
+    }
+
+    function openLightbox(src) {
+      const idx = GALLERY_ITEMS.findIndex((i) => i.src === src);
+      currentIndex = idx >= 0 ? idx : 0;
+      renderLightbox();
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      setZoomState(false);
+    }
+
+    function navigateLightbox(step) {
+      currentIndex = (currentIndex + step + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      renderLightbox();
+    }
+
+    function setZoomState(zoomed) {
+      isZoomed = zoomed;
+      const img = document.getElementById('lightboxImg');
+      const btn = document.getElementById('zoomToggleBtn');
+      if (isZoomed) {
+        img.classList.remove('max-h-[82vh]', 'max-w-full', 'cursor-zoom-in');
+        img.classList.add('w-[1400px]', 'max-w-none', 'cursor-zoom-out');
+        btn.textContent = 'Ajustar (100%)';
+      } else {
+        img.classList.add('max-h-[82vh]', 'max-w-full', 'cursor-zoom-in');
+        img.classList.remove('w-[1400px]', 'max-w-none', 'cursor-zoom-out');
+        btn.textContent = 'Zoom 150%';
+      }
+    }
+
+    function toggleLightboxZoom() {
+      setZoomState(!isZoomed);
+    }
+
+    function copyPromptText(elementId, btn) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const original = btn.textContent;
+      btn.textContent = 'Copiado ✓';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1600);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+    });
+
+    // Inicializar galería del benchmark al cargar
+    renderBenchmarkGallery();
+  </script>
+
+</body>
+</html>
